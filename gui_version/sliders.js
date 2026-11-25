@@ -408,6 +408,29 @@ function createEntryBoxes(
 
 }
 
+function downloadCIDData(cid) {
+    let pubChemString = 'https://pubchem.ncbi.nlm.nih.gov/'
+        + `rest/pug/compound/cid/${cid}/JSON?record_type=3d`;
+    fetch(new URL(pubChemString),).then(
+        e => e.json()).then(e => {
+            // console.log(e);
+            // console.log(e.PC_Compounds[0].atoms.element);
+            // console.log(e.PC_Compounds[0].coords[0].conformers[0]);
+            let zN = e.PC_Compounds[0].atoms.element;
+            let x = e.PC_Compounds[0].coords[0].conformers[0].x;
+            let y = e.PC_Compounds[0].coords[0].conformers[0].y;
+            let z = e.PC_Compounds[0].coords[0].conformers[0].z;
+            let strVal = '';
+            for (let i = 0; i < zN.length; i++) {
+                strVal += `${zN[i]},${x[i]},${y[i]},${z[i]},`;
+                // if (i != zN.length - 1)
+                //     strVal += ',';
+            }
+            Module.set_mol(strVal);
+
+        });
+}
+
 function createChemtryBox(
     controls, enumCode, entryBoxName
 ) {
@@ -476,6 +499,11 @@ function createChemtryBox(
             console.log(z);
             Module.set_atomic_element(z);
             console.log(text);
+        } else {
+            let pubChemString = 'https://pubchem.ncbi.nlm.nih.gov/' 
+                + `rest/pug/compound/name/${text}/cids/TXT`;
+            fetch(new URL(pubChemString),).then(
+                e => e.text()).then(e => downloadCIDData(e));
         }
     });
     controls.appendChild(document.createElement("br"));
@@ -484,6 +512,7 @@ function createChemtryBox(
         //     Module.set_string_param(enumCode, i, `${e.target.value}`)
         // );
 }
+
 
 function createButton(
     controls, enumCode, buttonName, style=''
@@ -637,7 +666,7 @@ createSelectionList(controls, 11, 0, "Method type", [ "Restricted",  "Unrestrict
 createScalarParameterSlider(controls, 12, "Zoom out level", "float", {'value': 1.0, 'min': 0.5, 'max': 10.0, 'step': 0.01});
 createCheckbox(controls, 13, "Show total electron density", true);
 createScalarParameterSlider(controls, 14, "Which orbital", "int", {'value': 3, 'min': 0, 'max': 50});
-createCheckbox(controls, 15, "Compute repulsion-exchange on GPU", false);
+createCheckbox(controls, 15, "Compute repulsion-exchange on GPU", true);
 createScalarParameterSlider(controls, 16, "Particle count upon reset", "int", {'value': 65536, 'min': 8192, 'max': 1048576, 'step': 4096});
 let subControls0 = createSubDiv(controls, "Visualization Controls", "");
 createSelectionList(subControls0, 18, 0, "Visualization select", [ "Volume render",  "Three orthogonal planar slices"]);

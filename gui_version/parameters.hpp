@@ -57,7 +57,7 @@ struct SimParams {
     float sizeScale = (float)(1.0F);
     bool showDensity = (bool)(true);
     int whichOrbitalSliderVal = (int)(3);
-    bool computeRepExcOnGPU = (bool)(false);
+    bool computeRepExcOnGPU = (bool)(true);
     int numberOfParticles = (int)(65536);
     SubSectionStart visualizationControlsStart = SubSectionStart{};
     SelectionList visualizationSelect = SelectionList{0, {"Volume render", "Three orthogonal planar slices"}};

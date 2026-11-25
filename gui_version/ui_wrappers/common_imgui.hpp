@@ -40,6 +40,7 @@ static std::function<void(int, std::string, float)>
     s_sim_params_set_user_float_param;
 static std::function<bool()> s_is_on_touch_screen;
 static std::function<void (int)> s_set_atomic_element;
+static std::function<void(std::vector<float>)> s_set_mol;
 
 static ImGuiIO global_io;
 static std::map<int, std::string> global_labels;

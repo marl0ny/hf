@@ -384,6 +384,29 @@ function createEntryBoxes(
 
 }
 
+function downloadCIDData(cid) {
+    let pubChemString = 'https://pubchem.ncbi.nlm.nih.gov/'
+        + `rest/pug/compound/cid/${cid}/JSON?record_type=3d`;
+    fetch(new URL(pubChemString),).then(
+        e => e.json()).then(e => {
+            // console.log(e);
+            // console.log(e.PC_Compounds[0].atoms.element);
+            // console.log(e.PC_Compounds[0].coords[0].conformers[0]);
+            let zN = e.PC_Compounds[0].atoms.element;
+            let x = e.PC_Compounds[0].coords[0].conformers[0].x;
+            let y = e.PC_Compounds[0].coords[0].conformers[0].y;
+            let z = e.PC_Compounds[0].coords[0].conformers[0].z;
+            let strVal = '';
+            for (let i = 0; i < zN.length; i++) {
+                strVal += `${zN[i]},${x[i]},${y[i]},${z[i]},`;
+                // if (i != zN.length - 1)
+                //     strVal += ',';
+            }
+            Module.set_mol(strVal);
+
+        });
+}
+
 function createChemtryBox(
     controls, enumCode, entryBoxName
 ) {
@@ -452,6 +475,11 @@ function createChemtryBox(
             console.log(z);
             Module.set_atomic_element(z);
             console.log(text);
+        } else {
+            let pubChemString = 'https://pubchem.ncbi.nlm.nih.gov/' 
+                + `rest/pug/compound/name/${text}/cids/TXT`;
+            fetch(new URL(pubChemString),).then(
+                e => e.text()).then(e => downloadCIDData(e));
         }
     });
     controls.appendChild(document.createElement("br"));
@@ -460,6 +488,7 @@ function createChemtryBox(
         //     Module.set_string_param(enumCode, i, `${e.target.value}`)
         // );
 }
+
 
 function createButton(
     controls, enumCode, buttonName, style=''

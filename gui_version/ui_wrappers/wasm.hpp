@@ -32,6 +32,7 @@ static std::function<unsigned char *()> s_bmp_image;
 static std::function<unsigned int ()> s_bmp_image_size;
 static std::function<void (int, bool)> s_configure_bmp_recording;
 static std::function<void(int)> s_set_atomic_element;
+static std::function<void(std::vector<float>)> s_set_mol;
 
 
 void edit_label_display(int c, std::string text_content) {
@@ -245,6 +246,28 @@ void set_atomic_element(int z) {
     s_set_atomic_element(z);
 }
 
+void set_mol(std::string data) {
+    printf("%s\n", data.c_str());
+    int count = 0;
+    std::vector<float> values(0);
+    std::string item;
+    for (char c: data) {
+        if (c == ',') {
+            count += 1;
+            values.push_back(std::stof(item));
+            item = "";
+        } else {
+            item += c;
+        }
+    }
+    for (int i = 0; i < count/4; i++) {
+        printf(
+            "%g, %g, %g, %g\n",
+            values[4*i], values[4*i + 1], values[4*i + 2], values[4*i + 3]);
+    }
+    s_set_mol(values);
+}
+
 void button_pressed(int param_code) {
     s_button_pressed(param_code);
 }
@@ -316,5 +339,6 @@ EMSCRIPTEN_BINDINGS(my_module) {
     emscripten::function("image_set", image_set, allow_raw_pointers());
     emscripten::function("set_user_float_param", set_user_float_param);
     emscripten::function("set_atomic_element", set_atomic_element);
+    emscripten::function("set_mol", set_mol);
 }
 #endif

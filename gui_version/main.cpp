@@ -120,6 +120,18 @@ void simulation_ui_interface_handler(
             sim.solve(params);
         };
 
+        s_set_mol = [&params, &sim] (std::vector<float> values) {
+            sim.clear_atoms(params);
+            for (int i = 0; i < values.size()/4; i++) {
+                int z_n = int(values[4*i]);
+                float x = values[4*i + 1]/0.529177249;
+                float y = values[4*i + 2]/0.529177249;
+                float z = values[4*i + 3]/0.529177249;
+                sim.add_atom(params, z_n, {.x=x, .y=y, .z=z});
+            }
+            sim.solve(params);
+        };
+
         /* Floating-point value parameters and their associated sliders
         can be created by the user. This notifies and keeps track of any
         newly created user-defined parameter. The user defined paramters are
