@@ -37,6 +37,8 @@ struct LinkedLabel { std::string contents; };
 
 struct KaTeXLabel {};
 
+struct ChemtryBox {};
+
 struct NotUsed {};
 
 struct SimParams {
@@ -46,6 +48,7 @@ struct SimParams {
     SelectionList texelSideLengthSelector = SelectionList{0, {"64x64x64", "128x128x128", "256x256x256"}};
     IVec3 dataTexelDimensions3D = (IVec3)(IVec3 {.ind={64, 64, 64}});
     SelectionList presetCompoundsDropdown = SelectionList{1, {"Hydrogen molecule", "Water", "Carbon Dioxide", "Oxygen Molecule", "Methane", "Acetylene", "Benzene (Will take a loong time!)", "Iron"}};
+    ChemtryBox compoundInput = ChemtryBox{};
     SelectionList presetAtoms = SelectionList{0, {"H", "He", "Li", "Be", "B", "C", "N", "O", "F", "Ne", "Na", "Mg", "Al", "Si", "P", "S", "Cl", "Ar", "K", "Ca", "Sc", "Ti", "V", "Cr", "Mn", "Fe", "Co", "Ni", "Cu", "Zn", "Ga", "Ge", "As", "Se", "Br", "Kr"}};
     int maxNumberOfIterations = (int)(20);
     Button solve = Button{};
@@ -86,39 +89,40 @@ struct SimParams {
         TEXEL_SIDE_LENGTH_SELECTOR=3,
         DATA_TEXEL_DIMENSIONS3_D=4,
         PRESET_COMPOUNDS_DROPDOWN=5,
-        PRESET_ATOMS=6,
-        MAX_NUMBER_OF_ITERATIONS=7,
-        SOLVE=8,
-        CLEAR=9,
-        SHELL_METHOD_TYPE=10,
-        SIZE_SCALE=11,
-        SHOW_DENSITY=12,
-        WHICH_ORBITAL_SLIDER_VAL=13,
-        COMPUTE_REP_EXC_ON_G_P_U=14,
-        NUMBER_OF_PARTICLES=15,
-        VISUALIZATION_CONTROLS_START=16,
-        VISUALIZATION_SELECT=17,
-        USE_PERSPECTIVE_PROJECTION=18,
-        BRIGHTNESS=19,
-        VOLUME_RENDER_SECTION_START=20,
-        USE_LINEAR=21,
-        ALPHA_BRIGHTNESS=22,
-        COLOR_BRIGHTNESS=23,
-        VOLUME_TEXEL_DIMENSIONS3_D=24,
-        APPLY_BLUR=25,
-        BLUR_SIZE=26,
-        VOLUME_RENDER_SECTION_END=27,
-        PLANAR_SLICES_SECTION_START=28,
-        PLANAR_NORM_COORD_OFFSETS=29,
-        PLANAR_SLICES_SECTION_END=30,
-        ARROWS3_D_LINE_SECTION_START=31,
-        ARROW_DIMENSIONS=32,
-        USE_CONES=33,
-        ARROWS3_D_LINE_SECTION_END=34,
-        VISUALIZATION_CONTROLS_END=35,
-        TAKE_SCREENSHOTS=36,
-        CANVAS_HOVER_DISPLAY=37,
-        DUMMY_VALUE=38,
+        COMPOUND_INPUT=6,
+        PRESET_ATOMS=7,
+        MAX_NUMBER_OF_ITERATIONS=8,
+        SOLVE=9,
+        CLEAR=10,
+        SHELL_METHOD_TYPE=11,
+        SIZE_SCALE=12,
+        SHOW_DENSITY=13,
+        WHICH_ORBITAL_SLIDER_VAL=14,
+        COMPUTE_REP_EXC_ON_G_P_U=15,
+        NUMBER_OF_PARTICLES=16,
+        VISUALIZATION_CONTROLS_START=17,
+        VISUALIZATION_SELECT=18,
+        USE_PERSPECTIVE_PROJECTION=19,
+        BRIGHTNESS=20,
+        VOLUME_RENDER_SECTION_START=21,
+        USE_LINEAR=22,
+        ALPHA_BRIGHTNESS=23,
+        COLOR_BRIGHTNESS=24,
+        VOLUME_TEXEL_DIMENSIONS3_D=25,
+        APPLY_BLUR=26,
+        BLUR_SIZE=27,
+        VOLUME_RENDER_SECTION_END=28,
+        PLANAR_SLICES_SECTION_START=29,
+        PLANAR_NORM_COORD_OFFSETS=30,
+        PLANAR_SLICES_SECTION_END=31,
+        ARROWS3_D_LINE_SECTION_START=32,
+        ARROW_DIMENSIONS=33,
+        USE_CONES=34,
+        ARROWS3_D_LINE_SECTION_END=35,
+        VISUALIZATION_CONTROLS_END=36,
+        TAKE_SCREENSHOTS=37,
+        CANVAS_HOVER_DISPLAY=38,
+        DUMMY_VALUE=39,
     };
     void set(int enum_val, Uniform val) {
         switch(enum_val) {

@@ -384,6 +384,83 @@ function createEntryBoxes(
 
 }
 
+function createChemtryBox(
+    controls, enumCode, entryBoxName
+) {
+    let label = document.createElement("label");
+    label.textContent = entryBoxName;
+    controls.appendChild(label);
+    controls.appendChild(document.createElement("br"));
+    let entryBox = document.createElement('input');
+    entryBox.type = "text";
+    entryBox.value = "";
+    entryBox.id = `chemtry-box-${enumCode}`;
+    entryBox.style = "width: 90%;";
+    label.textContent = `${entryBoxName}`;
+    controls.appendChild(entryBox);
+    controls.appendChild(document.createElement("br"));
+    let simpleElements = {
+        'hydrogen': 1, 'h': 1,
+        'helium': 2, 'he': 2, 
+        'lithium': 3, 'li': 3, 
+        'beryllium': 4, 'be': 4, 
+        'boron': 5, 'b': 5, 
+        'carbon': 6, 'c': 6, 
+        'nitrogen': 7, 'n': 7, 
+        'oxygen': 8, 'o': 8, 
+        'fluorine': 9, 'f': 9, 
+        'neon': 10, 'ne': 10, 
+        'sodium': 11, 'na': 11, 
+        'magnesium': 12, 'mg': 12, 
+        'aluminum': 13, 'aluminium': 13, 'al': 13, 
+        'silicon': 14, 'si': 14, 
+        'phosphorous': 15, 'p': 15, 
+        'sulfur': 16, 's': 16, 
+        'chlorine': 17, 'cl': 17, 
+        'argon': 18, 'ar': 18, 
+        'potasium': 19, 'k': 19, 
+        'calcium': 20, 'ca': 20, 
+        'scandium': 21, 'sc': 21, 
+        'titanium': 22, 'ti': 22, 
+        'vanadium': 23, 'v': 23, 
+        'chromium': 24, 'cr': 24, 
+        'manganese': 25, 'mg': 25, 
+        'iron': 26, 'fe': 26, 
+        'cobalt': 27, 'co': 27, 
+        'nickel': 28, 'ni': 28, 
+        'copper': 29, 'cu': 29, 
+        'zinc': 30, 'zn': 30, 
+        'galium': 31, 'ga': 31, 
+        'germanium': 32, 'ge': 32, 
+        'arsenic': 33, 'as': 33, 
+        'selenium': 34, 'se': 34, 
+        'bromine': 35, 'br': 35, 
+        'krypton': 36, 'kr': 36, 
+    };
+    let buttonName = 'Accept';
+    let button = document.createElement("button");
+    button.innerText = buttonName;
+    // if (style !== '')
+    //     button.style = style;
+    controls.appendChild(button);
+    button.addEventListener("click", () => {
+        let text = entryBox.value;
+        text = text.trim();
+        text = text.toLowerCase();
+        if (simpleElements.hasOwnProperty(text.toLowerCase())) {
+            let z = simpleElements[text];
+            console.log(z);
+            Module.set_atomic_element(z);
+            console.log(text);
+        }
+    });
+    controls.appendChild(document.createElement("br"));
+
+        // entryBox.addEventListener("input", e =>
+        //     Module.set_string_param(enumCode, i, `${e.target.value}`)
+        // );
+}
+
 function createButton(
     controls, enumCode, buttonName, style=''
 ) {
@@ -630,6 +707,9 @@ def write_sliders_js(parameters, dst_file_name):
         if parameter['type'] == 'KaTeXLabel':
             file_contents += f'createKaTeXLabel({controls[-1]}, {i}, '\
                     f'\"{name}\");\n'
+        if parameter['type'] == 'ChemtryBox':
+            file_contents += f'createChemtryBox({controls[-1]}, {i}, '\
+                    f'\"{name}\");\n'
     file_contents += '\n'
     with open(dst_file_name, "w") as f:
         f.write(file_contents)
@@ -729,6 +809,7 @@ def write_typed_sim_parameters_hpp(parameters, name_space, dst_file_name):
     file_contents += "\nstruct HoveringCanvasLabel { std::string contents; };\n"
     file_contents += "\nstruct LinkedLabel { std::string contents; };\n"
     file_contents += "\nstruct KaTeXLabel {};\n"
+    file_contents += "\nstruct ChemtryBox {};\n"
     file_contents += "\nstruct NotUsed {};\n"
     file_contents += "\nstruct SimParams {\n"
     parameters = {k: parameters[k] for k in parameters if k[0:2] != '__'}
@@ -851,6 +932,7 @@ static std::function<unsigned int ()> s_bmp_image_size;
 static std::function<void (int, bool)> s_configure_bmp_recording;
 static std::function<void(int, std::string, float)>
     s_sim_params_set_user_float_param;
+static std::function<void (int)> s_set_atomic_element;
 
 static ImGuiIO global_io;
 static std::map<int, std::string> global_labels;
@@ -1118,6 +1200,11 @@ def write_imgui_controls(
                 name, k,
                 "params->" + camel_to_snake(k, True),
                 "params->" + k)
+        # if 'ChemtryBox' in type_:
+        #     pass
+            # file_contents += IMGUI_ENTRY_BOX.format(
+
+            # );
         if 'SelectionList' in type_:
             val2 = ''.join([c for c in value if (c != '}' and c != '{')])
             w = ''

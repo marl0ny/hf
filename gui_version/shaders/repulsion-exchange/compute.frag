@@ -243,7 +243,7 @@ float coulombCoefficientHelper000To332(
     }
     else if (hexIJK == 0x111) {
         float ep3 = e*e*e;
-        return -8*bF[3]*ep3*x*y*z;
+        return -8.0*bF[3]*ep3*x*y*z;
     }
     else if (hexIJK == 0x200) {
         float ep1 = e;
@@ -945,7 +945,7 @@ void main () {
     int shellIndex1D = getSymmetric4Index1D(
         shellI, shellJ, shellK, shellL);
     vec2 shellIndex2D = vec2(
-        mod(shellIndex1D, shellTexWidth) + 0.5,
+        mod(float(shellIndex1D), float(shellTexWidth)) + 0.5,
         floor(float(shellIndex1D/shellTexWidth)) + 0.5
     ) / float(shellTexWidth);
 

@@ -31,6 +31,7 @@ static std::function<bool()> s_is_on_touch_screen;
 static std::function<unsigned char *()> s_bmp_image;
 static std::function<unsigned int ()> s_bmp_image_size;
 static std::function<void (int, bool)> s_configure_bmp_recording;
+static std::function<void(int)> s_set_atomic_element;
 
 
 void edit_label_display(int c, std::string text_content) {
@@ -240,6 +241,10 @@ void set_ivec_param(int param_code, int elem_count, int index, float val) {
     s_sim_params_set(param_code, u);
 }
 
+void set_atomic_element(int z) {
+    s_set_atomic_element(z);
+}
+
 void button_pressed(int param_code) {
     s_button_pressed(param_code);
 }
@@ -310,5 +315,6 @@ EMSCRIPTEN_BINDINGS(my_module) {
     emscripten::function("selection_set", selection_set);
     emscripten::function("image_set", image_set, allow_raw_pointers());
     emscripten::function("set_user_float_param", set_user_float_param);
+    emscripten::function("set_atomic_element", set_atomic_element);
 }
 #endif

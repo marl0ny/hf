@@ -5,39 +5,40 @@ const ENUM_CODES = {
     TEXEL_SIDE_LENGTH_SELECTOR: 3,
     DATA_TEXEL_DIMENSIONS3_D: 4,
     PRESET_COMPOUNDS_DROPDOWN: 5,
-    PRESET_ATOMS: 6,
-    MAX_NUMBER_OF_ITERATIONS: 7,
-    SOLVE: 8,
-    CLEAR: 9,
-    SHELL_METHOD_TYPE: 10,
-    SIZE_SCALE: 11,
-    SHOW_DENSITY: 12,
-    WHICH_ORBITAL_SLIDER_VAL: 13,
-    COMPUTE_REP_EXC_ON_G_P_U: 14,
-    NUMBER_OF_PARTICLES: 15,
-    VISUALIZATION_CONTROLS_START: 16,
-    VISUALIZATION_SELECT: 17,
-    USE_PERSPECTIVE_PROJECTION: 18,
-    BRIGHTNESS: 19,
-    VOLUME_RENDER_SECTION_START: 20,
-    USE_LINEAR: 21,
-    ALPHA_BRIGHTNESS: 22,
-    COLOR_BRIGHTNESS: 23,
-    VOLUME_TEXEL_DIMENSIONS3_D: 24,
-    APPLY_BLUR: 25,
-    BLUR_SIZE: 26,
-    VOLUME_RENDER_SECTION_END: 27,
-    PLANAR_SLICES_SECTION_START: 28,
-    PLANAR_NORM_COORD_OFFSETS: 29,
-    PLANAR_SLICES_SECTION_END: 30,
-    ARROWS3_D_LINE_SECTION_START: 31,
-    ARROW_DIMENSIONS: 32,
-    USE_CONES: 33,
-    ARROWS3_D_LINE_SECTION_END: 34,
-    VISUALIZATION_CONTROLS_END: 35,
-    TAKE_SCREENSHOTS: 36,
-    CANVAS_HOVER_DISPLAY: 37,
-    DUMMY_VALUE: 38,
+    COMPOUND_INPUT: 6,
+    PRESET_ATOMS: 7,
+    MAX_NUMBER_OF_ITERATIONS: 8,
+    SOLVE: 9,
+    CLEAR: 10,
+    SHELL_METHOD_TYPE: 11,
+    SIZE_SCALE: 12,
+    SHOW_DENSITY: 13,
+    WHICH_ORBITAL_SLIDER_VAL: 14,
+    COMPUTE_REP_EXC_ON_G_P_U: 15,
+    NUMBER_OF_PARTICLES: 16,
+    VISUALIZATION_CONTROLS_START: 17,
+    VISUALIZATION_SELECT: 18,
+    USE_PERSPECTIVE_PROJECTION: 19,
+    BRIGHTNESS: 20,
+    VOLUME_RENDER_SECTION_START: 21,
+    USE_LINEAR: 22,
+    ALPHA_BRIGHTNESS: 23,
+    COLOR_BRIGHTNESS: 24,
+    VOLUME_TEXEL_DIMENSIONS3_D: 25,
+    APPLY_BLUR: 26,
+    BLUR_SIZE: 27,
+    VOLUME_RENDER_SECTION_END: 28,
+    PLANAR_SLICES_SECTION_START: 29,
+    PLANAR_NORM_COORD_OFFSETS: 30,
+    PLANAR_SLICES_SECTION_END: 31,
+    ARROWS3_D_LINE_SECTION_START: 32,
+    ARROW_DIMENSIONS: 33,
+    USE_CONES: 34,
+    ARROWS3_D_LINE_SECTION_END: 35,
+    VISUALIZATION_CONTROLS_END: 36,
+    TAKE_SCREENSHOTS: 37,
+    CANVAS_HOVER_DISPLAY: 38,
+    DUMMY_VALUE: 39,
 };
 
 let gVecParams = {};
@@ -407,6 +408,83 @@ function createEntryBoxes(
 
 }
 
+function createChemtryBox(
+    controls, enumCode, entryBoxName
+) {
+    let label = document.createElement("label");
+    label.textContent = entryBoxName;
+    controls.appendChild(label);
+    controls.appendChild(document.createElement("br"));
+    let entryBox = document.createElement('input');
+    entryBox.type = "text";
+    entryBox.value = "";
+    entryBox.id = `chemtry-box-${enumCode}`;
+    entryBox.style = "width: 90%;";
+    label.textContent = `${entryBoxName}`;
+    controls.appendChild(entryBox);
+    controls.appendChild(document.createElement("br"));
+    let simpleElements = {
+        'hydrogen': 1, 'h': 1,
+        'helium': 2, 'he': 2, 
+        'lithium': 3, 'li': 3, 
+        'beryllium': 4, 'be': 4, 
+        'boron': 5, 'b': 5, 
+        'carbon': 6, 'c': 6, 
+        'nitrogen': 7, 'n': 7, 
+        'oxygen': 8, 'o': 8, 
+        'fluorine': 9, 'f': 9, 
+        'neon': 10, 'ne': 10, 
+        'sodium': 11, 'na': 11, 
+        'magnesium': 12, 'mg': 12, 
+        'aluminum': 13, 'aluminium': 13, 'al': 13, 
+        'silicon': 14, 'si': 14, 
+        'phosphorous': 15, 'p': 15, 
+        'sulfur': 16, 's': 16, 
+        'chlorine': 17, 'cl': 17, 
+        'argon': 18, 'ar': 18, 
+        'potasium': 19, 'k': 19, 
+        'calcium': 20, 'ca': 20, 
+        'scandium': 21, 'sc': 21, 
+        'titanium': 22, 'ti': 22, 
+        'vanadium': 23, 'v': 23, 
+        'chromium': 24, 'cr': 24, 
+        'manganese': 25, 'mg': 25, 
+        'iron': 26, 'fe': 26, 
+        'cobalt': 27, 'co': 27, 
+        'nickel': 28, 'ni': 28, 
+        'copper': 29, 'cu': 29, 
+        'zinc': 30, 'zn': 30, 
+        'galium': 31, 'ga': 31, 
+        'germanium': 32, 'ge': 32, 
+        'arsenic': 33, 'as': 33, 
+        'selenium': 34, 'se': 34, 
+        'bromine': 35, 'br': 35, 
+        'krypton': 36, 'kr': 36, 
+    };
+    let buttonName = 'Accept';
+    let button = document.createElement("button");
+    button.innerText = buttonName;
+    // if (style !== '')
+    //     button.style = style;
+    controls.appendChild(button);
+    button.addEventListener("click", () => {
+        let text = entryBox.value;
+        text = text.trim();
+        text = text.toLowerCase();
+        if (simpleElements.hasOwnProperty(text.toLowerCase())) {
+            let z = simpleElements[text];
+            console.log(z);
+            Module.set_atomic_element(z);
+            console.log(text);
+        }
+    });
+    controls.appendChild(document.createElement("br"));
+
+        // entryBox.addEventListener("input", e =>
+        //     Module.set_string_param(enumCode, i, `${e.target.value}`)
+        // );
+}
+
 function createButton(
     controls, enumCode, buttonName, style=''
 ) {
@@ -550,30 +628,31 @@ createLinkedLabel(controls, 0, "Source", "https://github.com/marl0ny/hf");
 createSelectionList(controls, 1, 0, "Mouse usage", [ "Rotate only",  "Place atom"]);
 createSelectionList(controls, 3, 0, "Grid discretization size", [ "64x64x64",  "128x128x128",  "256x256x256"]);
 createSelectionList(controls, 5, 1, "Preset Compounds", [ "Hydrogen molecule",  "Water",  "Carbon Dioxide",  "Oxygen Molecule",  "Methane",  "Acetylene",  "Benzene (Will take a loong time!)",  "Iron"]);
-createSelectionList(controls, 6, 0, "Atom dropdown", [ "H",  "He",  "Li",  "Be",  "B",  "C",  "N",  "O",  "F",  "Ne",  "Na",  "Mg",  "Al",  "Si",  "P",  "S",  "Cl",  "Ar",  "K",  "Ca",  "Sc",  "Ti",  "V",  "Cr",  "Mn",  "Fe",  "Co",  "Ni",  "Cu",  "Zn",  "Ga",  "Ge",  "As",  "Se",  "Br",  "Kr"]);
-createScalarParameterSlider(controls, 7, "Max # of SCF steps", "int", {'value': 20, 'min': 0, 'max': 30});
-createButton(controls, 8, "Solve");
-createButton(controls, 9, "Clear");
-createSelectionList(controls, 10, 0, "Method type", [ "Restricted",  "Unrestricted"]);
-createScalarParameterSlider(controls, 11, "Zoom out level", "float", {'value': 1.0, 'min': 0.5, 'max': 10.0, 'step': 0.01});
-createCheckbox(controls, 12, "Show total electron density", true);
-createScalarParameterSlider(controls, 13, "Which orbital", "int", {'value': 3, 'min': 0, 'max': 50});
-createCheckbox(controls, 14, "Compute repulsion-exchange on GPU", false);
-createScalarParameterSlider(controls, 15, "Particle count upon reset", "int", {'value': 65536, 'min': 8192, 'max': 1048576, 'step': 4096});
+createChemtryBox(controls, 6, "Enter compound here");
+createSelectionList(controls, 7, 0, "Atom dropdown", [ "H",  "He",  "Li",  "Be",  "B",  "C",  "N",  "O",  "F",  "Ne",  "Na",  "Mg",  "Al",  "Si",  "P",  "S",  "Cl",  "Ar",  "K",  "Ca",  "Sc",  "Ti",  "V",  "Cr",  "Mn",  "Fe",  "Co",  "Ni",  "Cu",  "Zn",  "Ga",  "Ge",  "As",  "Se",  "Br",  "Kr"]);
+createScalarParameterSlider(controls, 8, "Max # of SCF steps", "int", {'value': 20, 'min': 0, 'max': 30});
+createButton(controls, 9, "Solve");
+createButton(controls, 10, "Clear");
+createSelectionList(controls, 11, 0, "Method type", [ "Restricted",  "Unrestricted"]);
+createScalarParameterSlider(controls, 12, "Zoom out level", "float", {'value': 1.0, 'min': 0.5, 'max': 10.0, 'step': 0.01});
+createCheckbox(controls, 13, "Show total electron density", true);
+createScalarParameterSlider(controls, 14, "Which orbital", "int", {'value': 3, 'min': 0, 'max': 50});
+createCheckbox(controls, 15, "Compute repulsion-exchange on GPU", false);
+createScalarParameterSlider(controls, 16, "Particle count upon reset", "int", {'value': 65536, 'min': 8192, 'max': 1048576, 'step': 4096});
 let subControls0 = createSubDiv(controls, "Visualization Controls", "");
-createSelectionList(subControls0, 17, 0, "Visualization select", [ "Volume render",  "Three orthogonal planar slices"]);
-createCheckbox(subControls0, 18, "Use perspective projection", true);
-createScalarParameterSlider(subControls0, 19, "Overall scaling", "float", {'value': 1.0, 'min': 0.0, 'max': 2.0, 'step': 0.01});
+createSelectionList(subControls0, 18, 0, "Visualization select", [ "Volume render",  "Three orthogonal planar slices"]);
+createCheckbox(subControls0, 19, "Use perspective projection", true);
+createScalarParameterSlider(subControls0, 20, "Overall scaling", "float", {'value': 1.0, 'min': 0.0, 'max': 2.0, 'step': 0.01});
 let subControls1 = createSubDiv(subControls0, "Volume Render Controls", "");
-createCheckbox(subControls1, 21, "Linear interpolation", false);
-createScalarParameterSlider(subControls1, 22, "Alpha brightness", "float", {'value': 2.0, 'min': 0.0, 'max': 10.0, 'step': 0.01});
-createScalarParameterSlider(subControls1, 23, "Color brightness", "float", {'value': 1.0, 'min': 0.0, 'max': 10.0, 'step': 0.01});
-createVectorParameterSliders(subControls1, 24, "Volume dimensions", "IVec3", {'value': [128, 128, 192], 'min': [16, 16, 16], 'max': [512, 512, 512], 'step': [2, 2, 4]});
-createCheckbox(subControls1, 25, "Enable bloom", true);
-createScalarParameterSlider(subControls1, 26, "Bloominess", "int", {'value': 5, 'min': 0, 'max': 10});
+createCheckbox(subControls1, 22, "Linear interpolation", false);
+createScalarParameterSlider(subControls1, 23, "Alpha brightness", "float", {'value': 2.0, 'min': 0.0, 'max': 10.0, 'step': 0.01});
+createScalarParameterSlider(subControls1, 24, "Color brightness", "float", {'value': 1.0, 'min': 0.0, 'max': 10.0, 'step': 0.01});
+createVectorParameterSliders(subControls1, 25, "Volume dimensions", "IVec3", {'value': [128, 128, 192], 'min': [16, 16, 16], 'max': [512, 512, 512], 'step': [2, 2, 4]});
+createCheckbox(subControls1, 26, "Enable bloom", true);
+createScalarParameterSlider(subControls1, 27, "Bloominess", "int", {'value': 5, 'min': 0, 'max': 10});
 let subControls2 = createSubDiv(subControls0, "Three Orthogonal Planar Slices Controls", "");
-createVectorParameterSliders(subControls2, 29, "Planar slices offsets (in normalized coordinates) for xy, yz, xz", "Vec3", {'value': [0.5, 0.5, 0.5], 'min': [0.0, 0.0, 0.0], 'max': [1.0, 1.0, 1.0], 'step': [0.001, 0.001, 0.001]});
+createVectorParameterSliders(subControls2, 30, "Planar slices offsets (in normalized coordinates) for xy, yz, xz", "Vec3", {'value': [0.5, 0.5, 0.5], 'min': [0.0, 0.0, 0.0], 'max': [1.0, 1.0, 1.0], 'step': [0.001, 0.001, 0.001]});
 let subControls3 = createSubDiv(subControls0, "Arrows Plot", "");
-createVectorParameterSliders(subControls3, 32, "Arrows dimensions", "IVec3", {'value': [8, 8, 8], 'min': [8, 8, 8], 'max': [128, 128, 128]});
-createCheckbox(subControls3, 33, "Use conical arrows", false);
-createHoveringLabelOnCanvas(37, "");
+createVectorParameterSliders(subControls3, 33, "Arrows dimensions", "IVec3", {'value': [8, 8, 8], 'min': [8, 8, 8], 'max': [128, 128, 128]});
+createCheckbox(subControls3, 34, "Use conical arrows", false);
+createHoveringLabelOnCanvas(38, "");

@@ -33,6 +33,7 @@ static std::function<unsigned int ()> s_bmp_image_size;
 static std::function<void (int, bool)> s_configure_bmp_recording;
 static std::function<void(int, std::string, float)>
     s_sim_params_set_user_float_param;
+static std::function<void (int)> s_set_atomic_element;
 
 static ImGuiIO global_io;
 static std::map<int, std::string> global_labels;

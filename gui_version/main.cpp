@@ -88,6 +88,7 @@ void simulation_ui_interface_handler(
             // }
             params.set(c, u);
         };
+
         /* Get those parameters of the Parameters struct that can be
         inputed as uniforms to GLSL shaders.*/
         s_sim_params_get = [&params]
@@ -111,6 +112,14 @@ void simulation_ui_interface_handler(
                 sim.clear_atoms(params);
             }
         };
+
+        s_set_atomic_element = [&params, &sim] (int z) {
+            printf("Atomic number: %d\n", z);
+            sim.clear_atoms(params);
+            sim.add_atom(params, z, {.x=0.0, .y=0.0, .z=0.0});
+            sim.solve(params);
+        };
+
         /* Floating-point value parameters and their associated sliders
         can be created by the user. This notifies and keeps track of any
         newly created user-defined parameter. The user defined paramters are
