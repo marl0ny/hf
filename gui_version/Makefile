@@ -27,7 +27,7 @@
 
 ifeq ($(shell uname),Darwin)
 INCLUDE =  -I${PWD} -I${PWD}/spatial -I${PWD}/integrals \
-	-I${PWD}/atomic_data  \
+	-I${PWD}/atomic_data  -I${PWD}/ui \
 	-I${PWD}/matrix_computations -I${PWD}/metropolis \
 	-I/opt/homebrew/include -I${PWD}/bmp -I${PWD}/matrix \
 	-I${PWD}/gl_wrappers -I${PWD}/glfw_wrappers \
@@ -40,7 +40,7 @@ LIBS = -ldl -L/opt/homebrew/lib -lglfw -lpthread\
        -framework Cocoa -framework Carbon
 else
 INCLUDE = -I${PWD} -I${PWD}/spatial -I${PWD}/integrals \
-	-I${PWD}/atomic_data \
+	-I${PWD}/atomic_data  -I${PWD}/ui \
 	-I${PWD}/matrix_computations -I${PWD}/metropolis \
 	-I/opt/homebrew/lib -I${PWD}/bmp \
 	-I${PWD}/gl_wrappers -I${PWD}/glfw_wrappers \
@@ -120,6 +120,7 @@ MATRIX_SOURCES = ./matrix/matrix.cpp
 # PARSE_SOURCES = ./parse/parse.cpp
 # USER_EDIT_SOURCES = ./user_edit/user_edit_glsl.cpp
 BMP_SOURCES = ./bmp/bmp.cpp
+UI_SOURCES = ./ui/levels_wireframe.cpp ./ui/bonds_wireframe.cpp
 
 TOP_LEVEL_OBJECTS = main.o basis_function_array.o nuclear_charges.o \
 	orbitals_description.o molecular_geometry.o array_helpers.o \
@@ -141,13 +142,14 @@ MATRIX_OBJECTS = ./matrix.o
 # PARSE_OBJECTS = ./parse.o
 # USER_EDIT_OBJECTS = ./user_edit_glsl.o
 BMP_OBJECTS = ./bmp.o
+UI_OBJECTS = ./levels_wireframe.o ./bonds_wireframe.o
 
 OBJECTS = ${TOP_LEVEL_OBJECTS} \
 	${SPATIAL_OBJECTS} ${INTEGRALS_OBJECTS} ${ATOMIC_DATA_OBJECTS} \
 	${MATRIX_COMPUTATIONS_OBJECTS} \
 	${VISUALIZATION_3D_OBJECTS} \
 	${GL_WRAPPER_OBJECTS} ${GLFW_WRAPPER_OBJECTS} \
-	${BMP_OBJECTS} ${MATRIX_OBJECTS} \
+	${BMP_OBJECTS} ${MATRIX_OBJECTS} ${UI_OBJECTS} \
  	${IMGUI_OBJECTS} \
 #	${PARSE_OBJECTS} ${USER_EDIT_OBJECTS}
 
@@ -158,6 +160,9 @@ ${TARGET}: ${OBJECTS} ${SHADERS}
 
 ${TOP_LEVEL_OBJECTS}: ${TOP_LEVEL_SOURCES} ${DEPENDENCIES} ${IMGUI_OBJECTS}
 	${CPP_COMPILE} ${FLAGS} -c ${TOP_LEVEL_SOURCES} ${INCLUDE}
+
+${UI_OBJECTS}: ${UI_SOURCES} ${DEPENDENCIES}
+	${CPP_COMPILE} ${FLAGS} -c ${UI_SOURCES} ${INCLUDE}
 
 ${INTEGRALS_OBJECTS}: ${INTEGRALS_SOURCES} ${DEPENDENCIES}
 	${CPP_COMPILE} ${FLAGS} -c ${INTEGRALS_SOURCES} ${INCLUDE}

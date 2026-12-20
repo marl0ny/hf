@@ -220,9 +220,18 @@ void simulation_ui_interface_handler(
     }
 
     start_gui(main_render.get_window());
+    #ifdef __EMSCRIPTEN__
+    edit_hovering_canvas_visibility_top_left_offset(
+        params.CANVAS_HOVER_DISPLAY2, true, 90, 1);
+    #endif
+
     s_loop = [&] {
 
         if (start_position.has_value()) {
+            // std::cout << start_position->x << ", " << start_position->y << std::endl;
+            if (cursor_positions.size() == 1) {
+                sim.orbitals_selection(params, *start_position);
+            }
             if (cursor_positions.size() > 0) {
                 Vec2 delta_2d = interactor.get_mouse_delta();
                 Vec3 delta {.ind={delta_2d[0], delta_2d[1], 0.0}};
@@ -282,9 +291,12 @@ void simulation_ui_interface_handler(
         if (hover_position.has_value()) {
             Vec3 loc = sim.get_cursor_location();
             Vec3 scaled_loc = sim.get_scaled_cursor_location(params);
+            double total_energy = sim.get_total_energy();
+            double orb_energy = sim.get_orbital_energy(params);
             if (loc.x >= -1.0 && loc.x < 1.0 && loc.y >= -1.0 && loc.y < 1.0
                 && loc.z >= -1.0 && loc.z < 1.0) {
                 #ifdef __EMSCRIPTEN__
+                // clear_canvas_hud();
                 edit_hovering_canvas_label_display(
                     SimParams::CANVAS_HOVER_DISPLAY,
                     "x: " + std::to_string(scaled_loc.x) + ", "
@@ -292,6 +304,19 @@ void simulation_ui_interface_handler(
                     + "z: " + std::to_string(scaled_loc.z)
                     // + "\n" + std::to_string(sim.get_total_energy())
                 );
+                if (params.showDensity) {
+                    edit_hovering_canvas_label_display(
+                        SimParams::CANVAS_HOVER_DISPLAY2,
+                        "Energy: " + std::to_string(total_energy)
+                        // + "\n" + std::to_string(sim.get_total_energy())
+                    );
+                } else {
+                    edit_hovering_canvas_label_display(
+                        SimParams::CANVAS_HOVER_DISPLAY2,
+                        "Orbital energy: " + std::to_string(orb_energy)
+                        // + "\n" + std::to_string(sim.get_total_energy())
+                    );
+                }
                 #endif
                 // edit_hovering_canvas_visibility_top_left_offset(
                 //     SimParams::CANVAS_HOVER_DISPLAY, true, 50, 50

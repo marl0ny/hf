@@ -67,6 +67,8 @@ struct Programs {
         unsigned int cursor_outline;
         unsigned int axes_3d;
         unsigned int axes_labels_3d;
+        unsigned int levels;
+        unsigned int line_bonds;
     } visualization;
     unsigned int orbital;
     unsigned int re_compute;
@@ -98,11 +100,21 @@ class Simulation {
     System m_system;
     array_helpers::Array2D m_orbitals;
     array_helpers::Array1D m_energies;
+    double m_total_energy;
     int m_time_step_count;
     int last, curr, next;
     float m_rad;
+    struct {
+        Vec2 offset {.x=0.75, .y=-0.95};
+        Vec2 size {.x=0.25, .y=1.8};
+        double degeneracy_eps = 1e-5;
+    } levels_vis;
     std::vector<unsigned char> m_image_rgba_arr;
     std::vector<unsigned char> m_image_data;
+    struct {
+        std::vector<float> positions;
+        std::vector<int> elements;
+    } m_bond_wireframe;
     enum {VOL_RENDER_VIEW=0, PLANAR_SLICES_VIEW=1};
     
     const RenderTarget
@@ -146,6 +158,10 @@ class Simulation {
     Simulation(const TextureParams &default_tex_params,
                const SimParams &params);
 
+    void place_atom_labels(
+        const SimParams &params, 
+        Quaternion rotation, float scale);
+
     bool modify_from_mouse_touch_input_volumetric(
         const SimParams &params, Quaternion rotation, float scale,
         const std::vector<Vec2> &cursor_positions
@@ -165,9 +181,15 @@ class Simulation {
         Quaternion rotation, float scale
     ) const;
 
+    double get_total_energy() const;
+    double get_orbital_energy(const SimParams &params) const;
     void add_atom(
         const SimParams &params,
         unsigned int z, spatial::Vector position);
+    void compute_restricted_mayer_bond_orders(
+        const array_helpers::SquareArray &overlap,
+        const array_helpers::Array2D &occ_orbitals,
+        const BasisFunctionArray &arr);
     void solve(const SimParams &params);
     void clear_atoms(const SimParams &params);
     void set_preset_system(
@@ -178,6 +200,8 @@ class Simulation {
     &view(const SimParams &params,
         const std::optional<Vec2> &hover,
         ::Quaternion rotation, float scale);
+
+    void orbitals_selection(SimParams &params, const Vec2 &pos);
 
     // Reset dimensions
     void reset_simulation_discretization_dimensions(

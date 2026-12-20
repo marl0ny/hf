@@ -9,5 +9,11 @@ void compute_eigenvalues_eigenvectors(
     const array_helpers::SquareArray &overlap,
     const array_helpers::SquareArray &matrix);
 
+void compute_eigenvalues_eigenvectors(
+    array_helpers::SquareArray &eigenvalues,
+    array_helpers::SquareArray &eigenvectors,
+    const array_helpers::SquareArray &matrix
+);
+
 #endif
 

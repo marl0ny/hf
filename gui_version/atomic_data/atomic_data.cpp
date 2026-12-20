@@ -5,7 +5,7 @@ OrbitalsData get_atomic_description(int z, int &u_count, int &d_count) {
     switch (z) {
         case 1:
         u_count = 1, d_count = 0;
-        descr = atomic_data_descriptions::ORB_1P1E_1S3;
+        descr = atomic_data_descriptions::ORB_1P1E_1S21;
         break;
         case 2:
         u_count = 1, d_count = 1;
@@ -25,7 +25,7 @@ OrbitalsData get_atomic_description(int z, int &u_count, int &d_count) {
         break;
         case 6:
         u_count = 4, d_count = 2;
-        descr = atomic_data_descriptions::ORB_6P6E_1S5_2S5_2P5;
+        descr = atomic_data_descriptions::ORB_6P6E_1S4_2S4_2P4;
         break;
         case 7:
         u_count = 5, d_count = 2;
@@ -33,7 +33,7 @@ OrbitalsData get_atomic_description(int z, int &u_count, int &d_count) {
         break;
         case 8:
         u_count = 5, d_count = 3;
-        descr = atomic_data_descriptions::ORB_8P8E_1S5_2S5_2P5;
+        descr = atomic_data_descriptions::ORB_8P8E_1S4_2S4_2P4;
         break;
         case 9:
         u_count = 5, d_count = 4;

@@ -28,24 +28,6 @@ double compute_energies::nuclear_potential(
 }
 
 double compute_energies::repulsion(
-    const array_helpers::HypercubeArray &repulsion_exchange,
-    const array_helpers::Array2D &orbitals
-) {
-    return repulsion_exchange.reduce(
-        0, 1, orbitals, orbitals, 2, 3, orbitals, orbitals
-    );
-}
-
-double compute_energies::exchange(
-    const array_helpers::HypercubeArray &repulsion_exchange,
-    const array_helpers::Array2D &orbitals
-) {
-    return repulsion_exchange.reduce(
-        0, 2, orbitals, orbitals, 1, 3, orbitals, orbitals
-    );
-}
-
-double compute_energies::repulsion(
     const array_helpers::Symmetric4 &repulsion_exchange,
     const array_helpers::Array2D &orbitals
 ) {
@@ -59,18 +41,6 @@ double compute_energies::exchange(
     return repulsion_exchange.reduce_1st3rd(orbitals).reduce(orbitals);
 }
 
-
-double compute_energies::repulsion_exchange(
-    const array_helpers::HypercubeArray &repulsion_exchange,
-    const array_helpers::Array2D &orbitals) {
-    double repulsion = repulsion_exchange.reduce(
-        0, 1, orbitals, orbitals, 2, 3, orbitals, orbitals
-    );
-    double exchange = repulsion_exchange.reduce(
-        0, 2, orbitals, orbitals, 1, 3, orbitals, orbitals
-    );
-    return 2.0*repulsion - exchange;
-}
 
 double compute_energies::repulsion_exchange(
     const array_helpers::Symmetric4 &repulsion_exchange,
@@ -88,18 +58,5 @@ double compute_energies::repulsion_exchange(
     array_helpers::SquareArray exchange_arr = repulsion_exchange.reduce_1st3rd(orbitals);
     double repulsion = repulsion_arr.reduce(orbitals);
     double exchange = exchange_arr.reduce(orbitals);
-    return 2.0*repulsion - exchange;
-}
-
-double compute_energies::repulsion_exchange(
-    const array_helpers::HypercubeArray &repulsion_exchange,
-    const array_helpers::Array2D &orbitals1,
-    const array_helpers::Array2D &orbitals2) {
-    double repulsion = repulsion_exchange.reduce(
-        0, 1, orbitals1, orbitals1, 2, 3, orbitals2, orbitals2
-    );
-    double exchange = repulsion_exchange.reduce(
-        0, 2, orbitals1, orbitals1, 1, 3, orbitals2, orbitals2
-    );
     return 2.0*repulsion - exchange;
 }

@@ -125,6 +125,25 @@ function editVectorParameterSliderDisplay(enumCode, sliderLabelName, index, valu
             `${sliderLabelName} = (${gVecParams[sliderLabelName]})`);
 }
 
+function clearCanvasHUD() {
+    let canvas = document.getElementById("canvas-hud");
+    let ctx = canvas.getContext("2d");
+    ctx.fillStyle = 'rgba(0, 0, 0, 255)';
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.stroke();
+    // ctx.fillStyle = 'rgba(0, 0, 0, 0)';
+    // ctx.fillRect(0, 0, canvas.width, canvas.height);
+    // ctx.stroke();
+}
+
+function writeTextToCanvasHUD(text, x, y) {
+    let canvas = document.getElementById("canvas-hud");
+    let ctx = canvas.getContext("2d");
+    ctx.font = '16px sans-serif'
+    ctx.fillStyle = 'rgba(255, 255, 255, 255)';
+    ctx.fillText(text, x*canvas.width, (1.0 - y)*canvas.height);
+}
+
 function createVectorParameterSliders(
     controls, enumCode, sliderLabelName, type, spec) {
     let label = document.createElement("label");
@@ -441,7 +460,7 @@ function createChemtryBox(
         'sulfur': 16, 's': 16, 
         'chlorine': 17, 'cl': 17, 
         'argon': 18, 'ar': 18, 
-        'potasium': 19, 'k': 19, 
+        'potassium': 19, 'potasium': 19, 'k': 19, 
         'calcium': 20, 'ca': 20, 
         'scandium': 21, 'sc': 21, 
         'titanium': 22, 'ti': 22, 
@@ -453,7 +472,7 @@ function createChemtryBox(
         'nickel': 28, 'ni': 28, 
         'copper': 29, 'cu': 29, 
         'zinc': 30, 'zn': 30, 
-        'galium': 31, 'ga': 31, 
+        'gallium': 31, 'galium': 31, 'ga': 31, 
         'germanium': 32, 'ge': 32, 
         'arsenic': 33, 'as': 33, 
         'selenium': 34, 'se': 34, 

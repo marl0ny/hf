@@ -14,6 +14,10 @@ namespace spatial {
         Vector operator-(const struct Vector &z) const;
         Vector operator*(double a) const;
         Vector operator/(double a) const;
+        bool operator>(const struct Vector &z) const;
+        bool operator==(const struct Vector &z) const;
+        bool operator<(const struct Vector &z) const;
+        // bool operator!=(const struct Vector &z) const;
         double operator[](int index) const;
     };
 

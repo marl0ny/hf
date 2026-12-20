@@ -3,6 +3,7 @@
 #include "integrals/gaussian3d.hpp"
 #include "array_helpers.hpp"
 #include <vector>
+#include <map>
 
 #ifndef _BASIS_FUNCTION_
 #define _BASIS_FUNCTION_
@@ -36,6 +37,7 @@ class BasisFunctionArray {
     std::vector <PrimitiveData> m_gaussian_primitive_data;
     std::vector <BasisFunctionData> m_basis_function_data;
     std::vector <ShellData> m_shell_data;
+    // std::vector <PositionsData> m_positions_data;   
     int m_primitive_count = 0;
     int m_basis_function_count = 0;
     int m_shell_count = 0;
@@ -79,6 +81,7 @@ class BasisFunctionArray {
     Gaussian3D get_primitive(int ind_bf, int ind_p) const;
     BasisFunctionArray sort_by_angular() const;
     void print() const;
+    std::map<spatial::Vector, std::vector<int>> get_indices_by_position() const;
 };
 
 class ShellArray {

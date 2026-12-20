@@ -36,6 +36,7 @@ namespace array_helpers {
         SquareArray operator-(const SquareArray &m) const;
         double reduce(const Array2D &vectors) const;
         double reduce(const Array2D &arr1, const Array2D &arr2) const;
+        void print() const;
     };
 
     SquareArray operator*(double x, const SquareArray &arr);
@@ -54,9 +55,18 @@ namespace array_helpers {
         unsigned int row_count() const;
         unsigned int col_size() const;
         unsigned int column_count() const;
+        Array2D sub_slice(int a, int b) const;
     };
 
     Array2D row_stack(const Array2D &a, const Array2D &b);
+
+    Array2D shuffle_stack(const Array2D &a, const Array2D &b);
+
+    void sort_stack(
+        Array1D &dst_1d, Array2D &dst_2d,
+        const Array1D &src_1d1, const Array1D &src_1d2,
+        const Array2D &src_2d1, const Array2D &src_2d2,
+        double eps=1e-5);
 
     class SquareArraySlice;
 
@@ -167,10 +177,15 @@ namespace array_helpers {
         double *m_data_ptr;
         unsigned int m_size;
         public:
-        SquareArraySlice(HypercubeArray &arr, int i, int j);
         double operator()(unsigned int i, unsigned int j) const;
         unsigned int row_size() const;
     };
+
+    SquareArray outer(const Array2D &m);
+
+    SquareArray matmul(const SquareArray &a, const SquareArray &b);
+
+    SquareArray transpose(const SquareArray &a);
 
     void test1();
     void test2();

@@ -104,6 +104,17 @@ double SquareArray::reduce(const Array2D &m1, const Array2D &m2) const {
     return sum;
 }
 
+void SquareArray::print() const {
+    for (int i = 0; i < this->row_size(); i++) {
+        for (int j = 0; j < this->row_size(); j++) {
+            std::cout << this->operator()(i, j);
+            if (j < this->row_size() - 1)
+                std::cout << ",";
+        }
+        std::cout << "\n";
+    }
+}
+
 SquareArray operator*(double x, const SquareArray &arr) {
     SquareArray arr2(arr.row_size());
     for (int i = 0; i < arr.row_size(); i++)
@@ -161,6 +172,18 @@ unsigned int Array2D::column_count() const {
     return this->m_row_size;
 }
 
+Array2D Array2D::sub_slice(int a, int b) const {
+    if (b < a) {
+        return Array2D(1, this->row_size());
+    }
+    Array2D res(b - a, this->row_size());
+    for (int i = 0, j = a; j < b; i++, j++) {
+        for (int col_ind = 0; col_ind < this->row_size(); col_ind++)
+            res(i, col_ind) = this->operator()(j, col_ind);
+    }
+    return res;
+}
+
 Array2D row_stack(const Array2D &a, const Array2D &b) {
     int number_of_columns = std::min(a.column_count(), b.column_count());
     int number_of_rows = a.row_count() + b.row_count();
@@ -170,8 +193,92 @@ Array2D row_stack(const Array2D &a, const Array2D &b) {
             arr(i, j) = a(i, j);
     for (int i = 0; i < b.col_size(); i++)
         for (int j = 0; j < number_of_columns; j++)
-            arr(i + a.col_size(), j) = b(i, j);
+            arr(a.col_size() + i, j) = b(i, j);
     return arr;
+}
+
+Array2D shuffle_stack(const Array2D &a, const Array2D &b) {
+    int number_of_columns = std::min(a.column_count(), b.column_count());
+    int number_of_rows = a.row_count() + b.row_count();
+    Array2D arr(number_of_rows, number_of_columns);
+    if (a.row_count() >= b.row_count()) {
+        int k = 0;
+        for (int i = 0; i < b.row_count(); i++) {
+            for (int j = 0; j < number_of_columns; j++) {
+                arr(k, j) = a(i, j);
+            }
+            k++;
+            for (int j = 0; j < number_of_columns; j++) {
+                arr(k, j) = b(i, j);
+            }
+            k++;
+        }
+        for (int i = b.row_count(); i < a.row_count(); i++) {
+            for (int j = 0; j < number_of_columns; j++) {
+                arr(k, j) = a(i, j);
+            }
+            k++;
+        }
+    } else {
+        int k = 0;
+        for (int i = 0; i < a.row_count(); i++) {
+            for (int j = 0; j < number_of_columns; j++) {
+                arr(k, j) = a(i, j);
+            }
+            k++;
+            for (int j = 0; j < number_of_columns; j++) {
+                arr(k, j) = b(i, j);
+            }
+            k++;
+        }
+        for (int i = a.row_count(); i < b.row_count(); i++) {
+            for (int j = 0; j < number_of_columns; j++) {
+                arr(k, j) = b(i, j);
+            }
+            k++;
+        }
+    }
+    return arr;
+}
+
+void sort_stack(
+    Array1D &dst_1d, Array2D &dst_2d,
+    const Array1D &src_1d1, const Array1D &src_1d2,
+    const Array2D &src_2d1, const Array2D &src_2d2,
+    double eps) {
+    int n1 = src_1d1.size();
+    int n2 = src_1d2.size();
+    int ind = 0, curr1 = 0, curr2 = 0;
+    #define ROW_CP(x, curr) \
+    for (int i = 0; i < dst_2d.row_size(); i++) \
+        { dst_2d(ind, i) = x(curr, i); }
+    #define INC(a) { a++; ind++; } 
+    while (ind < (n1 + n2)) {
+        // std::cout << "curr1: " << curr1 << std::endl;
+        // std::cout << "curr2: " << curr2 << std::endl;
+        double e1 = (curr1 < n1)? src_1d1(curr1): 1e30;
+        double e2 = (curr2 < n2)? src_1d2(curr2): 1e30;
+        std::cout << e1 << std::endl;
+        std::cout << e2 << std::endl;
+        if (std::abs(e1 - e2) <= eps) {
+            dst_1d(ind) = e1;
+            ROW_CP(src_2d1, curr1);
+            INC(curr1);
+            dst_1d(ind) = e2;
+            ROW_CP(src_2d2, curr2);
+            INC(curr2);
+        } else if ((e2 - e1) > eps) {
+            dst_1d(ind) = e1;
+            ROW_CP(src_2d1, curr1);
+            INC(curr1);
+        } else if ((e1 - e2) > eps) {
+            dst_1d(ind) = e2;
+            ROW_CP(src_2d2, curr2);
+            INC(curr2);
+        }
+    }
+    #undef ROW_CP
+    #undef INC
 }
 
 Symmetric4::Symmetric4(unsigned int size) {
@@ -681,10 +788,10 @@ HypercubeArray
 
 }
 
-SquareArraySlice HypercubeArray::operator()(
-    unsigned int a, unsigned int b) {
-    return SquareArraySlice(*this, a, b);
-}
+// SquareArraySlice HypercubeArray::operator()(
+//     unsigned int a, unsigned int b) {
+//     return SquareArraySlice(*this, a, b);
+// }
 
 double HypercubeArray::operator()(
     unsigned int a, unsigned int b, 
@@ -1029,10 +1136,10 @@ unsigned int HypercubeArray::row_size() const {
     return m_size;
 }
 
-SquareArraySlice::SquareArraySlice(HypercubeArray &arr, int i, int j) {
-    this->m_size = arr.row_size();
-    m_data_ptr = &arr(i, j, 0, 0);
-}
+// SquareArraySlice::SquareArraySlice(HypercubeArray &arr, int i, int j) {
+//     this->m_size = arr.row_size();
+//     m_data_ptr = &arr(i, j, 0, 0);
+// }
 
 double SquareArraySlice::operator()(unsigned int i, unsigned int j) const {
     return m_data_ptr[i*m_size + j];
@@ -1040,6 +1147,49 @@ double SquareArraySlice::operator()(unsigned int i, unsigned int j) const {
 
 unsigned int SquareArraySlice::row_size() const {
     return m_size;
+}
+
+SquareArray outer(const Array2D &m) {
+    SquareArray o(m.row_size());
+    for (int i = 0; i < o.row_size(); i++) {
+        for (int j = i; j < o.row_size(); j++) {
+            o(i, j) = 0.0;
+            for (int n = 0; n < m.row_count(); n++) {
+                double val = m(n, i)*m(n, j);
+                o(i, j) += val;
+                if (j > i)
+                    o(j, i) += val;
+            }
+        }
+    }
+    return o;
+}
+
+SquareArray matmul(const SquareArray &a, const SquareArray &b) {
+    SquareArray c(a.row_size());
+    // if (a.row_size() != b.row_size())
+    //     return c;
+    for (int i = 0; i < c.row_size(); i++) {
+        for (int j = 0; j < c.row_size(); j++) {
+            c(i, j) = 0.0;
+            for (int k = 0; k < c.row_size(); k++) {
+                c(i, j) += a(i, k)*b(k, j);
+            }
+        }
+    }
+    return c;
+}
+
+SquareArray transpose(const SquareArray &a) {
+    SquareArray b(a.row_size());
+    // if (a.row_size() != b.row_size())
+    //     return c;
+    for (int j = 0; j < a.row_size(); j++) {
+        for (int k = 0; k < a.row_size(); k++) {
+            b(j, k) = a(k, j);
+        }
+    }
+    return b;
 }
 
 void test1() {
@@ -1239,36 +1389,36 @@ void test5() {
 }
 
 void test6() {
-    HypercubeArray arr(2);
-    arr(0, 0, SquareArray({{1, 2}, {3, 4}}));
-    arr(0, 1, SquareArray({{5, 6}, {7, 8}}));
-    arr(1, 0, SquareArray({{-4, -3}, {-2, -1}}));
-    arr(1, 1, SquareArray({{1, 1}, {1, 1}}));
-    arr(0 , 0, arr(1, 1));
-    arr(0 , 1, arr(1, 0));
-    HypercubeArray answer(2);
-    answer(0, 0, SquareArray({{1, 1}, {1, 1}}));
-    answer(0, 1, SquareArray({{-4, -3}, {-2, -1}}));
-    answer(1, 0, SquareArray({{-4, -3}, {-2, -1}}));
-    answer(1, 1, SquareArray({{1, 1}, {1, 1}}));
-    std::vector<std::vector<int>> indices {};
-    for (int i = 0; i < 2; i++)
-        for (int j = 0; j < 2; j++)
-            for (int k = 0; k < 2; k++)
-                for (int l_ = 0; l_ < 2; l_++)
-                    if (std::abs(answer(i, j, k, l_) 
-                            - arr(i, j, k, l_)) > 1e-40)
-                        indices.push_back({i, j, k, l_});
-    if (indices.size() > 0) {
-        std::cout << "Test case failed: " << std::endl;
-        for (auto &index: indices) {
-            std::cout << "Expected " << answer(
-                index[0], index[1], index[2], index[3])
-                << " at (" << index[0] << ", " << index[1] << ").\n";
-            std::cout << "Got " 
-                << arr(index[0], index[1], index[2], index[3]) << " instead.\n";
-        }
-    }
+    // HypercubeArray arr(2);
+    // arr(0, 0, SquareArray({{1, 2}, {3, 4}}));
+    // arr(0, 1, SquareArray({{5, 6}, {7, 8}}));
+    // arr(1, 0, SquareArray({{-4, -3}, {-2, -1}}));
+    // arr(1, 1, SquareArray({{1, 1}, {1, 1}}));
+    // arr(0 , 0, arr(1, 1));
+    // arr(0 , 1, arr(1, 0));
+    // HypercubeArray answer(2);
+    // answer(0, 0, SquareArray({{1, 1}, {1, 1}}));
+    // answer(0, 1, SquareArray({{-4, -3}, {-2, -1}}));
+    // answer(1, 0, SquareArray({{-4, -3}, {-2, -1}}));
+    // answer(1, 1, SquareArray({{1, 1}, {1, 1}}));
+    // std::vector<std::vector<int>> indices {};
+    // for (int i = 0; i < 2; i++)
+    //     for (int j = 0; j < 2; j++)
+    //         for (int k = 0; k < 2; k++)
+    //             for (int l_ = 0; l_ < 2; l_++)
+    //                 if (std::abs(answer(i, j, k, l_) 
+    //                         - arr(i, j, k, l_)) > 1e-40)
+    //                     indices.push_back({i, j, k, l_});
+    // if (indices.size() > 0) {
+    //     std::cout << "Test case failed: " << std::endl;
+    //     for (auto &index: indices) {
+    //         std::cout << "Expected " << answer(
+    //             index[0], index[1], index[2], index[3])
+    //             << " at (" << index[0] << ", " << index[1] << ").\n";
+    //         std::cout << "Got " 
+    //             << arr(index[0], index[1], index[2], index[3]) << " instead.\n";
+    //     }
+    // }
 }
 
 void test7() {

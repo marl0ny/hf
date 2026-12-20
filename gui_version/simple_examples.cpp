@@ -217,7 +217,6 @@ void simple_system(
     array_helpers::SquareArray overlap(n);
     array_helpers::SquareArray kinetic(n);
     array_helpers::SquareArray nuclear(n);
-    // array_helpers::HypercubeArray repulsion_exchange(n);
     array_helpers::Symmetric4 repulsion_exchange(n);
 
     struct timespec frame_time[2];
@@ -449,7 +448,6 @@ void benzene_example() {
     array_helpers::SquareArray overlap(n);
     array_helpers::SquareArray kinetic(n);
     array_helpers::SquareArray nuclear(n);
-    // array_helpers::HypercubeArray repulsion_exchange(n);
     array_helpers::Symmetric4 repulsion_exchange(n);
 
     struct timespec frame_time[2];

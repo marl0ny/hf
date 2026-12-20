@@ -18,7 +18,7 @@
 */
 double mp2(const array_helpers::Array1D &energies, 
            const array_helpers::Array2D &orbitals, 
-           const array_helpers::HypercubeArray &repulsion_exchange,
+           const array_helpers::Symmetric4 &repulsion_exchange,
            int occupation_count) {
     int total_count = orbitals.row_size();
     double sum = 0.0;
@@ -67,7 +67,7 @@ double mp2(const array_helpers::Array1D &energies,
     const array_helpers::Array2D &orbitals,
     const array_helpers::SquareArray &kinetic,
     const array_helpers::SquareArray &nuclear,
-    const array_helpers::HypercubeArray &repulsion_exchange,
+    const array_helpers::Symmetric4 &repulsion_exchange,
     int occupation_count
 ) {
     int total_count = orbitals.row_size();

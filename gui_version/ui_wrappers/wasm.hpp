@@ -61,6 +61,25 @@ void edit_hovering_canvas_label_display(
     #endif
 }
 
+void clear_canvas_hud() {
+    std::string string_val = 
+    "clearCanvasHUD();";
+    #ifdef __EMSCRIPTEN__
+    emscripten_run_script(&string_val[0]);
+    #endif
+}
+
+void write_text_to_canvas_hud(std::string val, float x, float y) {
+    std::string string_val = "writeTextToCanvas(" 
+        + std::string("\"") + val + "\"" + ", " 
+        + std::to_string(x) + ", "
+        + std::to_string(y) 
+        + ");";
+    #ifdef __EMSCRIPTEN__
+    emscripten_run_script(&string_val[0]);
+    #endif
+}
+
 std::string ww_place_in_quotes(std::string val) {
     return "\"" + val + "\"";
 }

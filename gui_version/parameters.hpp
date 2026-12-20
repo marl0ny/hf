@@ -81,6 +81,7 @@ struct SimParams {
     SubSectionEnd visualizationControlsEnd = SubSectionEnd{};
     BMPRecord takeScreenshots = BMPRecord{false, 1440, 1440};
     HoveringCanvasLabel canvasHoverDisplay = HoveringCanvasLabel{};
+    HoveringCanvasLabel canvasHoverDisplay2 = HoveringCanvasLabel{};
     int dummyValue = (int)(0);
     enum {
         LINK=0,
@@ -122,7 +123,8 @@ struct SimParams {
         VISUALIZATION_CONTROLS_END=36,
         TAKE_SCREENSHOTS=37,
         CANVAS_HOVER_DISPLAY=38,
-        DUMMY_VALUE=39,
+        CANVAS_HOVER_DISPLAY2=39,
+        DUMMY_VALUE=40,
     };
     void set(int enum_val, Uniform val) {
         switch(enum_val) {

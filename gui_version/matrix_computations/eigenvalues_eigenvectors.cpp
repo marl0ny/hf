@@ -60,7 +60,36 @@ void compute_eigenvalues_eigenvectors(
         for (int j = 0; j < eigenvectors.outerStride(); j++) {
             eigenvectors_array(i, j) = eigenvectors(j, i).real();
         }
-    }
+    }   
+}
 
-    
+void compute_eigenvalues_eigenvectors(
+    array_helpers::SquareArray &eigenvalues_array,
+    array_helpers::SquareArray &eigenvectors_array,
+    const array_helpers::SquareArray &sq
+) {
+    int matrix_size = sq.row_size();
+    MatrixXd matrix 
+        = Eigen::MatrixXd::Zero(matrix_size, matrix_size);
+    for (int i = 0; i < matrix_size; i++)
+        for (int j = 0; j < matrix_size; j++)
+            matrix(i, j) = sq(i, j);
+    SelfAdjointEigenSolver<MatrixXd> solver {};
+    solver.compute(matrix);
+    ComputationInfo info = solver.info();
+    if (info == Eigen::NumericalIssue)
+        return;
+    MatrixXcd eigenvalues = solver.eigenvalues();
+    for (int i = 0; i < eigenvalues.outerStride(); i++) {
+        for (int j = 0; j < eigenvalues.innerStride(); j++) {
+            if (i < eigenvalues_array.row_size())
+                eigenvalues_array(i, i) = double(eigenvalues(i, 0).real());
+        }
+    }
+    MatrixXcd eigenvectors = solver.eigenvectors();
+    for (int i = 0; i < eigenvectors_array.row_size(); i++) {
+        for (int j = 0; j < eigenvectors.outerStride(); j++) {
+            eigenvectors_array(i, j) = eigenvectors(j, i).real();
+        }
+    }
 }

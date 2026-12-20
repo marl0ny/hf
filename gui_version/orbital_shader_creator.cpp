@@ -29,6 +29,7 @@ out vec4 fragColor;
 uniform float scale;
 uniform bool showTotalDensity;
 uniform bool isClosedShell;
+uniform int occupiedCount;
 uniform int orbitalCount;
 uniform int orbitalIndex;
 
@@ -130,8 +131,8 @@ static const std::string MAIN_FUNC
     float val = getOrbitalValue(r, orbitalIndex);
     if (showTotalDensity) {
         vec4 density = vec4(0.0);
-        for (int i = 0; i < min(orbitalCount, orbitalIndex + 1); i++) {
-            float argVal = 2.0*PI*float(i)/float(orbitalCount);
+        for (int i = 0; i < occupiedCount; i++) {
+            float argVal = 2.0*PI*float(i)/float(occupiedCount);
             vec3 col = argumentToColor(argVal);
             float orbitalAmplitude = getOrbitalValue(r, i);
             density += vec4(col, 1.0)

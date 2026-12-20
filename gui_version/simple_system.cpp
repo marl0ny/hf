@@ -35,9 +35,14 @@ void System::add_atom(int atomic_number, spatial::Vector position) {
     m_atomic_orbitals.push_back(element);
     m_nuclear_charges.push_back(
         {.position=position, .strength=(int)atomic_number});
-    int total_count = m_up_count + m_down_count + u_count + d_count;
-    m_down_count = total_count / 2;
-    m_up_count = total_count - m_down_count;
+    if (this->get_nuclear_charges().size() > 1) {
+        int total_count = m_up_count + m_down_count + u_count + d_count;
+        m_down_count = total_count / 2;
+        m_up_count = total_count - m_down_count;
+    } else {
+        m_up_count = u_count;
+        m_down_count = d_count;
+    }
 }
 
 void System::clear() {

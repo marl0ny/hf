@@ -24,6 +24,61 @@ namespace spatial {
         return {{.t=this->t/a, .x=this->x/a, .y=this->y/a, .z=this->z/a}};
     }
 
+    bool Vector::operator>(const struct Vector &z) const {
+        if (z == *this)
+            return false;
+        double eps = 1e-30;
+        Vector diff = *this - z;
+        if (diff.x >= eps)
+            return true;
+        if (diff.x <= -eps)
+            return false;
+        if (diff.y >= eps)
+            return true;
+        if (diff.y <= -eps)
+            return false;
+        if (diff.z >= eps)
+            return true;
+        return false;
+    }
+
+    bool Vector::operator==(const struct Vector &z) const {
+        double eps = 1e-60;
+        Vector diff = *this - z;
+        return (diff.x*diff.x) < eps && 
+            (diff.y*diff.y) < eps && (diff.z*diff.z) < eps;
+    }
+
+    bool Vector::operator<(const struct Vector &z) const {
+        if (z == *this)
+            return false;
+        double eps = 1e-30;
+        Vector diff = *this - z;
+        if (diff.x > eps)
+            return false;
+        if (diff.x < -eps)
+            return true;
+        if (diff.y > eps)
+            return false;
+        if (diff.y < -eps)
+            return true;
+        if (diff.z > eps)
+            return false;
+        return true;
+    }
+
+    // bool Vector::operator<(const struct Vector &z) const {
+    //     return (dot(*this, *this) - dot(z, z)) > 1e-20;
+    // }
+
+    // bool Vector::operator==(const struct Vector &z) const {
+    //     return this->x == z.x && this->y == z.y && this->z == z.z;
+    // }
+
+    // bool Vector::operator!=(const struct Vector &z) const {
+    //     return this->x != z.x || this->y != z.y || this->z != z.z;
+    // }
+
     double Vector::operator[](int index) const {
         if (index < 4 && index > -1)
             return ind[index];

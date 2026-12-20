@@ -38,7 +38,8 @@ const ENUM_CODES = {
     VISUALIZATION_CONTROLS_END: 36,
     TAKE_SCREENSHOTS: 37,
     CANVAS_HOVER_DISPLAY: 38,
-    DUMMY_VALUE: 39,
+    CANVAS_HOVER_DISPLAY2: 39,
+    DUMMY_VALUE: 40,
 };
 
 let gVecParams = {};
@@ -147,6 +148,25 @@ function editVectorParameterSliderDisplay(enumCode, sliderLabelName, index, valu
         = addExpansionsSigns(
             label.hidden,
             `${sliderLabelName} = (${gVecParams[sliderLabelName]})`);
+}
+
+function clearCanvasHUD() {
+    let canvas = document.getElementById("canvas-hud");
+    let ctx = canvas.getContext("2d");
+    ctx.fillStyle = 'rgba(0, 0, 0, 255)';
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.stroke();
+    // ctx.fillStyle = 'rgba(0, 0, 0, 0)';
+    // ctx.fillRect(0, 0, canvas.width, canvas.height);
+    // ctx.stroke();
+}
+
+function writeTextToCanvasHUD(text, x, y) {
+    let canvas = document.getElementById("canvas-hud");
+    let ctx = canvas.getContext("2d");
+    ctx.font = '16px sans-serif'
+    ctx.fillStyle = 'rgba(255, 255, 255, 255)';
+    ctx.fillText(text, x*canvas.width, (1.0 - y)*canvas.height);
 }
 
 function createVectorParameterSliders(
@@ -465,7 +485,7 @@ function createChemtryBox(
         'sulfur': 16, 's': 16, 
         'chlorine': 17, 'cl': 17, 
         'argon': 18, 'ar': 18, 
-        'potasium': 19, 'k': 19, 
+        'potassium': 19, 'potasium': 19, 'k': 19, 
         'calcium': 20, 'ca': 20, 
         'scandium': 21, 'sc': 21, 
         'titanium': 22, 'ti': 22, 
@@ -477,7 +497,7 @@ function createChemtryBox(
         'nickel': 28, 'ni': 28, 
         'copper': 29, 'cu': 29, 
         'zinc': 30, 'zn': 30, 
-        'galium': 31, 'ga': 31, 
+        'gallium': 31, 'galium': 31, 'ga': 31, 
         'germanium': 32, 'ge': 32, 
         'arsenic': 33, 'as': 33, 
         'selenium': 34, 'se': 34, 
@@ -667,7 +687,7 @@ createScalarParameterSlider(controls, 12, "Zoom out level", "float", {'value': 1
 createCheckbox(controls, 13, "Show total electron density", true);
 createScalarParameterSlider(controls, 14, "Which orbital", "int", {'value': 3, 'min': 0, 'max': 50});
 createCheckbox(controls, 15, "Compute repulsion-exchange on GPU", true);
-createScalarParameterSlider(controls, 16, "Particle count upon reset", "int", {'value': 65536, 'min': 8192, 'max': 1048576, 'step': 4096});
+createScalarParameterSlider(controls, 16, "Position measurement samples", "int", {'value': 65536, 'min': 8192, 'max': 1048576, 'step': 4096});
 let subControls0 = createSubDiv(controls, "Visualization Controls", "");
 createSelectionList(subControls0, 18, 0, "Visualization select", [ "Volume render",  "Three orthogonal planar slices"]);
 createCheckbox(subControls0, 19, "Use perspective projection", true);
@@ -684,4 +704,4 @@ createVectorParameterSliders(subControls2, 30, "Planar slices offsets (in normal
 let subControls3 = createSubDiv(subControls0, "Arrows Plot", "");
 createVectorParameterSliders(subControls3, 33, "Arrows dimensions", "IVec3", {'value': [8, 8, 8], 'min': [8, 8, 8], 'max': [128, 128, 128]});
 createCheckbox(subControls3, 34, "Use conical arrows", false);
-createHoveringLabelOnCanvas(38, "");
+createHoveringLabelOnCanvas(38, "");createHoveringLabelOnCanvas(39, "");

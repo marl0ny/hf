@@ -186,6 +186,7 @@ BasisFunctionArray::repulsion_exchange(int a, int b, int c, int d) const {
             }
         }
     }
+    // std::map<int, int> m = {};
     return sum;
 }
 
@@ -402,4 +403,44 @@ void BasisFunctionArray::print() const {
     }
     std::cout << "##############################";
     std::cout << "##############################" << std::endl;
+    std::map<spatial::Vector, std::vector<int>> position_indices = 
+        this->get_indices_by_position();
+    for (const auto &k_v: position_indices) {
+        std::cout << k_v.first.x << ", ";
+        std::cout << k_v.first.y << ", ";
+        std::cout << k_v.first.z << ": ";
+        for (int j = 0; j < k_v.second.size(); j++) {
+            std::cout << k_v.second[j];
+            if (j < k_v.second.size() - 1)
+                std::cout << ", ";
+            else
+                std::cout << std::endl;
+        }
+    }
+    std::vector<spatial::Vector> positions (0);
+    for (auto &k_v: position_indices) {
+        positions.push_back(k_v.first);
+    }
+    for (auto &v: positions) {
+        std::cout << v.x << ", ";
+        std::cout << v.y << ", ";
+        std::cout << v.z << "\n";
+    }
+}
+
+std::map<spatial::Vector, std::vector<int>> 
+BasisFunctionArray::get_indices_by_position() const {
+    std::map<spatial::Vector, std::vector<int>> position_indices {};
+    int index = 0;
+    for (const BasisFunctionData &b: this->m_basis_function_data) {
+        spatial::Vector position = b.position;
+        if (position_indices.count(position) == 0) {
+            std::vector<int> indices (1, index);
+            position_indices.insert({position, indices});
+        } else {
+            position_indices.at(position).push_back(index);
+        }
+        index++;
+    }
+    return position_indices;
 }

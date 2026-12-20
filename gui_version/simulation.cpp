@@ -14,6 +14,8 @@
 #include "compute_energies.hpp"
 #include "gaussian3d.hpp"
 #include "integrals1d.hpp"
+#include "levels_wireframe.hpp"
+#include "bonds_wireframe.hpp"
 
 #include <vector>
 #include <ctime>
@@ -74,6 +76,12 @@ Programs::Programs() {
         "./shaders/axes/axes-labels3d.vert",
         "./shaders/axes/axes3d.frag"
     );
+    this->visualization.levels = make_program_from_paths(
+        "./shaders/levels/levels.vert",
+        "./shaders/levels/levels.frag");
+    this->visualization.line_bonds = make_program_from_paths(
+        "./shaders/bonds/bonds.vert",
+        "./shaders/bonds/bonds.frag");
     this->orbital = 0;
     this->re_compute = Quad::make_program_from_path(
         "./shaders/repulsion-exchange/compute.frag"
@@ -420,19 +428,95 @@ void Simulation::add_atom(
     this->m_system.add_atom(z, position);
 }
 
+/* For a description of how to compute various bond orders,
+see, for example, the book by Mayer I.
+"Simple Theorems, Proofs, and Derivations in Quantum Chemistry",
+Chapter 7, "Population analysis, bond orders, and valences" (Springer, 2003).
+His bond order is written out as equation 7.35 on pg. 237, and review
+text before that.
+*/
+void Simulation::compute_restricted_mayer_bond_orders(
+        const array_helpers::SquareArray &overlap,
+        const array_helpers::Array2D &occ_orbitals,
+        const BasisFunctionArray &arr) {
+    std::map<spatial::Vector, std::vector<int>> position_indices 
+        = arr.get_indices_by_position();
+    array_helpers::SquareArray density 
+        = 2.0*array_helpers::outer(occ_orbitals);
+    // std::cout << "density2:" << std::endl;
+    // density2.print();
+    // array_helpers::SquareArray density_overlap = array_helpers::matmul(
+    //     array_helpers::outer(orbitals), overlap);
+    array_helpers::SquareArray density_overlap 
+        = array_helpers::matmul(density, overlap);
+    std::vector<spatial::Vector> positions (0);
+    for (auto &k_v: position_indices) {
+        positions.push_back(k_v.first);
+    }
+    // std::cout << "row size: " << density_overlap.row_size() << std::endl;
+    for (int i = 0; i < positions.size(); i++) {
+        for (int j = i + 1; j < positions.size(); j++) {
+            std::vector<int> ind_i = position_indices.at(positions[i]);
+            std::vector<int> ind_j = position_indices.at(positions[j]);
+            double weight = 0.0;
+            for (int a: ind_i) {
+                for (int b: ind_j) {
+                    // std::cout << a << ", " << b << std::endl;
+                    double val 
+                        = density_overlap(a, b)*density_overlap(b, a);
+                    weight += val;
+                }
+            }
+            if (weight > 0.8) {
+                spatial::Vector r_i = positions[i];
+                spatial::Vector r_j = positions[j];
+                spatial::Vector r_mid = (r_i + r_j)/2.0;
+                spatial::Vector r_ij = r_j - r_i;
+                spatial::Vector r1 = r_mid - r_ij*0.48;
+                spatial::Vector r2 = r_mid + r_ij*0.48;
+                for (spatial::Vector r: {r1, r2}) {
+                    m_bond_wireframe.positions.push_back(
+                        float(r.x));
+                    m_bond_wireframe.positions.push_back(
+                        float(r.y));
+                    m_bond_wireframe.positions.push_back(
+                        float(r.z));
+                    m_bond_wireframe.positions.push_back(1.0);
+                }
+                m_bond_wireframe.elements.push_back(
+                    m_bond_wireframe.positions.size() / 4 - 2
+                );
+                m_bond_wireframe.elements.push_back(
+                    m_bond_wireframe.positions.size() / 4 - 1
+                );
+                // std::cout << "(" << positions[i].x << ", ";
+                // std::cout << positions[i].y << ", ";
+                // std::cout << positions[i].z << ")";
+                // std::cout << " -> (" << positions[j].x << ", ";
+                // std::cout << positions[j].y << ", ";
+                // std::cout << positions[j].z << "): ";
+                // std::cout << weight << std::endl;
+                // std::cout << "Elements:" << std::endl;
+                // for (int i = 0; i < m_bond_wireframe.elements.size(); i++)
+                //     std::cout << m_bond_wireframe.elements[i] << std::endl;
+            }
+        }
+    }
+}
+
 void Simulation::solve(const SimParams &params) {
     if (m_system.electron_count() == 0)
         return;
     BasisFunctionArray arr = orbital_description_data::get_basis_function_array(
         this->m_system.get_atomic_orbital_description_list());
     arr = arr.sort_by_angular();
-    int n = arr.get_number_of_basis_functions();
+    int basis_size = arr.get_number_of_basis_functions();
     NuclearChargesArray nuclear_charges
          = this->m_system.get_nuclear_charges();
-    array_helpers::SquareArray overlap(n);
-    array_helpers::SquareArray kinetic(n);
-    array_helpers::SquareArray nuclear(n);
-    array_helpers::Symmetric4 repulsion_exchange(n);
+    array_helpers::SquareArray overlap(basis_size);
+    array_helpers::SquareArray kinetic(basis_size);
+    array_helpers::SquareArray nuclear(basis_size);
+    array_helpers::Symmetric4 repulsion_exchange(basis_size);
 
     struct timespec time_build[2];
     clock_gettime(CLOCK_MONOTONIC, &time_build[0]);
@@ -482,22 +566,25 @@ void Simulation::solve(const SimParams &params) {
 
     struct timespec time_conv[2];
     clock_gettime(CLOCK_MONOTONIC, &time_conv[0]);
+    m_bond_wireframe.positions.clear();
+    m_bond_wireframe.elements.clear();
+
     if (params.shellMethodType.selected == 1) {
         unsigned int u_count = m_system.get_up_count();
         unsigned int d_count = m_system.get_down_count();
         printf("Up count: %d\n", u_count);
         printf("Down count: %d\n", d_count);
-        array_helpers::Array1D energies_up(u_count);
-        array_helpers::Array1D energies_down(d_count);
+        array_helpers::Array1D energies_up(basis_size);
+        array_helpers::Array1D energies_down(basis_size);
         array_helpers::Array2D orbitals_up
             = orbital_description_data
             ::get_orbital_basis_function_coefficients(
-            u_count, 
+            basis_size, 
             this->m_system.get_atomic_orbital_description_list());
         array_helpers::Array2D orbitals_down
             = orbital_description_data
             ::get_orbital_basis_function_coefficients(
-            d_count, 
+            basis_size, 
             this->m_system.get_atomic_orbital_description_list());
         converge::open(
             energies_up, orbitals_up, u_count,
@@ -505,31 +592,56 @@ void Simulation::solve(const SimParams &params) {
             overlap, h, repulsion_exchange,
             params.maxNumberOfIterations, true
         );
-        array_helpers::Array2D orbitals = array_helpers::row_stack(
+        array_helpers::Array2D orbitals(
+            orbitals_up.row_count() + orbitals_down.row_count(),
+            orbitals_up.row_size());
+        array_helpers::Array1D energies(
+            energies_up.size() + energies_down.size());
+        // for (int i = 0; i < energies_up.size(); i++) {
+        //     std::cout << "u: " << energies_up(i) << std::endl;
+        //     if (i < energies_down.size())
+        //         std::cout << "d: " << energies_down(i) << std::endl;
+        // }
+        array_helpers::sort_stack(
+            energies, orbitals,
+            energies_up, energies_down,
             orbitals_up, orbitals_down);
+        // for (int i = 0; i < energies.size(); i++) {
+        //     std::cout << i << ": " << energies(i) << std::endl;
+        // }
         printf("Electron count: %d\n", orbitals.row_count());
-        double ke = compute_energies::kinetic(kinetic, orbitals)/2.0;
-        double pe = compute_energies::nuclear_potential(nuclear, orbitals)/2.0;
-        double re = compute_energies::repulsion(repulsion_exchange, orbitals);
+        array_helpers::Array2D
+            occ_orbitals = orbitals.sub_slice(0, n_electrons);
+        array_helpers::Array2D
+            occ_orbitals_up = orbitals_up.sub_slice(
+                0, this->m_system.get_up_count());
+        array_helpers::Array2D
+            occ_orbitals_down = orbitals_up.sub_slice(
+                0, this->m_system.get_down_count());
+        double ke = compute_energies::kinetic(kinetic, occ_orbitals)/2.0;
+        double pe = compute_energies::nuclear_potential(nuclear, occ_orbitals)/2.0;
+        double re = compute_energies::repulsion(repulsion_exchange, occ_orbitals);
         double ex_up = compute_energies::exchange(
-            repulsion_exchange, orbitals_up);
+            repulsion_exchange, occ_orbitals_up);
         double ex_down = compute_energies::exchange(
-            repulsion_exchange, orbitals_down);
+            repulsion_exchange, occ_orbitals_down);
         double ne = nuclear_charges.get_energy();
-        printf("Total energy: %g\n",
-                 ke + pe + ne + (re - ex_up - ex_down)/2.0);
+        this->m_total_energy = ke + pe + ne + (re - ex_up - ex_down)/2.0;
+        printf("Total energy: %g\n", this->m_total_energy);
         std::string orbital_shader = get_shader_text(orbitals, arr);
         int status;
         uint32_t program;
         Quad::make_program_from_source(program, status, orbital_shader);
         if (status == GL_TRUE)
             this->m_programs.set_orbital_viewer(program);
+        this->m_energies = energies;
+        this->m_orbitals = orbitals;
     } else {
-        array_helpers::Array1D energies(n_electrons/2);
+        array_helpers::Array1D energies(basis_size);
         array_helpers::Array2D orbitals
             = orbital_description_data
             ::get_orbital_basis_function_coefficients(
-            n_electrons/2, 
+            basis_size, 
             this->m_system.get_atomic_orbital_description_list());
         converge::closed(
             energies, orbitals, n_electrons/2, overlap,
@@ -540,15 +652,23 @@ void Simulation::solve(const SimParams &params) {
         Quad::make_program_from_source(program, status, orbital_shader);
         if (status == GL_TRUE)
             this->m_programs.set_orbital_viewer(program);
-        double ke = compute_energies::kinetic(kinetic, orbitals);
+        array_helpers::Array2D
+            occ_orbitals = orbitals.sub_slice(0, n_electrons/2);
+        double ke = compute_energies::kinetic(kinetic, occ_orbitals);
         double pe = compute_energies::nuclear_potential(
-            nuclear, orbitals);
+            nuclear, occ_orbitals);
         double re = compute_energies::repulsion_exchange(
-            repulsion_exchange, orbitals);
+            repulsion_exchange, occ_orbitals);
         double ne = nuclear_charges.get_energy();
-        printf("Total energy: %g\n", ke + pe + re + ne // + mp2e
+        this->m_total_energy = ke + pe + re + ne;
+        printf("Total energy: %g\n", m_total_energy // + mp2e
         );
+        this->m_energies = energies;
+        this->m_orbitals = orbitals;
+        this->compute_restricted_mayer_bond_orders(
+            overlap, occ_orbitals, arr);
     }
+
     clock_gettime(CLOCK_MONOTONIC, &time_conv[1]);
     {
         double t2_nsec = time_conv[1].tv_nsec;
@@ -575,6 +695,11 @@ void Simulation::solve(const SimParams &params) {
 void Simulation::clear_atoms(const SimParams &params) {
     this->m_programs.orbital = 0;
     this->m_system.clear();
+    // this->m_energies = array_helpers::Array1D(0);
+    // this->m_orbitals.clear();
+    this->m_bond_wireframe.positions.clear();
+    this->m_bond_wireframe.elements.clear();
+
 }
 
 
@@ -1092,6 +1217,96 @@ bool Simulation::modify_from_mouse_touch_input_planar_slices(
     return false;
 }
 
+static std::string get_atomic_symbol(int z) {
+    switch(z) {
+        case 1: return "H"; case 2: return "He";
+        case 3: return "Li"; case 4: return "Be";
+        case 5: return "B"; case 6: return "C"; 
+        case 7: return "N"; case 8: return "O"; 
+        case 9: return "F"; case 10: return "Ne";
+        case 11: return "Na"; case 12: return "Mg";
+        case 13: return "Al"; case 14: return "Si";
+        case 15: return "P"; case 16: return "S";
+        case 17: return "Cl"; case 18: return "Ar";
+        case 19: return "K"; case 20: return "Ca";
+        case 21: return "Sc"; case 22: return "Ti";
+        case 23: return "V"; case 24: return "Cr";
+        case 25: return "Mg"; case 26: return "Fe";
+        case 27: return "Co"; case 28: return "Ni";
+        case 29: return "Cu"; case 30: return "Zn";
+        case 31: return "Ga"; case 32: return "Ge";
+        case 33: return "As"; case 34: return "Se";
+        case 35: return "Br"; case 36: return "Kr";
+        case 37: return "Ru"; case 38: return "Sr";
+        default: return "At.";
+    }
+}
+
+#ifdef __EMSCRIPTEN__
+#include <emscripten.h>
+#include <emscripten/bind.h>
+using namespace emscripten;
+#endif
+
+static void clear_canvas_hud() {
+    std::string string_val = 
+    "clearCanvasHUD();";
+    #ifdef __EMSCRIPTEN__
+    emscripten_run_script(&string_val[0]);
+    #endif
+}
+
+static void write_text_to_canvas_hud(std::string val, float x, float y) {
+    std::string string_val = "writeTextToCanvasHUD(" 
+        + std::string("\"") + val + "\"" + ", " 
+        + std::to_string(x) + ", "
+        + std::to_string(y) 
+        + ");";
+    #ifdef __EMSCRIPTEN__
+    emscripten_run_script(&string_val[0]);
+    #endif
+}
+
+void Simulation::place_atom_labels(const SimParams &params, Quaternion rotation, float scale) {
+auto stuff = this->m_system.get_atomic_orbital_description_list();
+    float rad = m_rad*params.sizeScale;
+    Vec3 dimensions_3d = {.x=4.0F*rad, 4.0F*rad, 4.0F*rad};
+    clear_canvas_hud();
+    for (int i = 0; i < stuff.size(); i++) {
+        orbital_description_data::PositionedOrbitalsData e = stuff[i];
+        int z = m_system.get_nuclear_charges().strength(i);
+        spatial::Vector pos = {
+            .x=e.position.x/dimensions_3d.x,
+            .y=e.position.y/dimensions_3d.y,
+            .z=e.position.z/dimensions_3d.z
+        };
+        Quaternion q_pos = Quaternion {
+            .i=(float)pos.x, .j=(float)pos.y, .k=(float)pos.z, .real=1.0};
+        Quaternion qr = q_pos * rotation;
+        Quaternion q2 = rotation.conj() * qr;
+        q2.real = 1.0;
+        q2 =scale*q2;
+        IVec2 screen_dimensions = m_frames.render.texture_dimensions();
+        Quaternion q3 {};
+        // if (params.usePerspectiveProjection) {
+        //     q2.i *= 2.0;
+        //     q2.j *= 2.0;
+        //     q2.k *= 2.0;
+        //     q3.i = q2.i*4.0/(q2.k + 4.0);
+        //     q3.j = float(screen_dimensions.x)/float(screen_dimensions.y)
+        //             *q2.j*4.0/(q2.k + 4.0);
+        //     q3.k = q2.k/4.0;
+        //     q2.i = q3.i/2.0;
+        //     q2.j = q3.j/2.0;
+        //     q2.k = q3.k/2.0;
+        // } else {
+            q2.j *= float(screen_dimensions.x)/float(screen_dimensions.y);
+        // }
+        write_text_to_canvas_hud(get_atomic_symbol(z), q2.i + 0.5, q2.j + 0.5);
+        // std::cout << z << "," << q2.i << ", " << q2.j << ", " << q2.k << "\n";
+    }
+}
+
 bool Simulation::modify_from_mouse_touch_input_volumetric(
     const SimParams &params, Quaternion rotation, float scale,
     const std::vector<Vec2> &cursor_positions
@@ -1180,7 +1395,11 @@ const RenderTarget &Simulation
     const std::optional<Vec2> &hover,
     ::Quaternion rotation, float scale) {
     // printf("This is some text.\n");
+    if (hover.has_value())
+        place_atom_labels(params, rotation, scale);
     if (m_programs.orbital > 0) {
+        int basis_func_count = this->m_orbitals.col_size();
+        // int basis_func_count = this->m_system..col_size();
         int max_e_count = this->m_system.electron_count()/2;
         float rad = m_rad * params.sizeScale;
         if (params.shellMethodType.selected == 1)
@@ -1193,10 +1412,11 @@ const RenderTarget &Simulation
                 {"scale", params.brightness},
                 {"showTotalDensity", int(params.showDensity)},
                 {"isClosedShell", int((params.shellMethodType.selected == 0)? 1: 0)},
-                {"orbitalCount", max_e_count},
+                {"orbitalCount", basis_func_count},
+                {"occupiedCount", max_e_count},
                 {"orbitalIndex", int(std::min(
                     params.whichOrbitalSliderVal,
-                    max_e_count))},
+                    basis_func_count))},
                 {"texelDimensions3D", params.dataTexelDimensions3D},
                 {"texelDimensions2D",
                     IVec2{.ind{
@@ -1307,18 +1527,18 @@ const RenderTarget &Simulation
                     m_frames.quad_wire_frame
                 );
             }
-            this->m_frames.render.draw(
-                m_programs.visualization.cube_outline,
-                {
-                    {"rotation", rotation},
-                    {"viewScale", scale},
-                    {"color", Vec4{.ind{1.0, 1.0, 1.0, 0.5}}},
-                    {"usePerspectiveProjection", 
-                            int(params.usePerspectiveProjection)},
-                    {"screenDimensions", m_frames.render.texture_dimensions()}
-                },
-                cube_outline
-            );
+            // this->m_frames.render.draw(
+            //     m_programs.visualization.cube_outline,
+            //     {
+            //         {"rotation", rotation},
+            //         {"viewScale", scale},
+            //         {"color", Vec4{.ind{1.0, 1.0, 1.0, 0.5}}},
+            //         {"usePerspectiveProjection", 
+            //                 int(params.usePerspectiveProjection)},
+            //         {"screenDimensions", m_frames.render.texture_dimensions()}
+            //     },
+            //     cube_outline
+            // );
             /* m_quads_scatter3d.view(
                 this->m_frames.render,
                 this->m_frames.particles_sim.particles,
@@ -1342,23 +1562,82 @@ const RenderTarget &Simulation
                     // std::cout << r.x << ", " << r.y << ", " << r.z << std::endl;
                     WireFrame cursor_frame 
                         = cursor_outline3d::get_cursor_wire_frame();
-                    this->m_frames.render.draw(
-                        m_programs.visualization.cursor_outline,
-                        {
-                            {"rotation", rotation},
-                            {"viewScale", scale},
-                            {"cursorPosition", r},
-                            {"color", Vec4{.ind{0.3, 0.3, 0.3, 0.1}}},
-                            {"usePerspectiveProjection", 
-                                    int(params.usePerspectiveProjection)},
-                            {"screenDimensions", m_frames.render.texture_dimensions()}
-                        },
-                        cursor_frame
-                    );
+                    // this->m_frames.render.draw(
+                    //     m_programs.visualization.cursor_outline,
+                    //     {
+                    //         {"rotation", rotation},
+                    //         {"viewScale", scale},
+                    //         {"cursorPosition", r},
+                    //         {"color", Vec4{.ind{0.3, 0.3, 0.3, 0.1}}},
+                    //         {"usePerspectiveProjection", 
+                    //                 int(params.usePerspectiveProjection)},
+                    //         {"screenDimensions", m_frames.render.texture_dimensions()}
+                    //     },
+                    //     cursor_frame
+                    // );
                 }
             }
             WireFrame axes = axes3d::get_axes_wireframe();
             WireFrame axes_labels = axes3d::get_xyz_axes_labels_wireframe();
+            { // show wireframe
+                int occupation_count = (params.shellMethodType.selected == 0)?
+                    this->m_system.electron_count()/2: this->m_system.electron_count();
+                WireFrame levels_frame = get_levels_wireframe(
+                    levels_vis.offset, 
+                    levels_vis.size, this->m_energies,
+                    params.whichOrbitalSliderVal,
+                    occupation_count);
+                this->m_frames.render.draw(
+                    m_programs.visualization.levels,
+                    {
+                        {"color", Vec4{.ind{0.8, 0.8, 0.8, 1.0}}},
+                    }, levels_frame
+                );
+                WireFrame levels_frame2 = get_chosen_level_wireframe(
+                    levels_vis.offset, 
+                    levels_vis.size, this->m_energies,
+                    params.whichOrbitalSliderVal,
+                    occupation_count);
+                if (!params.showDensity) {
+                    this->m_frames.render.draw(
+                        m_programs.visualization.levels,
+                        {
+                            {"color", Vec4{.ind{1.0, 0.0, 0.0, 1.0}}},
+                        }, levels_frame2
+                    );
+                }
+                // auto occ_energies = array_helpers::Array1D(m_system.electron_count());
+                // for (int i = 0; i < m_system.electron_count(); i++)
+                //     occ_energies(i) = m_energies(i);
+                // WireFrame levels_frame2 = get_levels_wireframe(
+                //     Vec2{.x=0.75, .y=-0.95}, 
+                //     Vec2{.x=0.25, .y=1.8}, occ_energies, 
+                //     params.whichOrbitalSliderVal);
+                // this->m_frames.render.draw(
+                //     m_programs.visualization.levels,
+                //     {
+                //         {"color", Vec4{.ind{1.0, 1.0, 1.0, 1.0}}},
+                //     }, levels_frame2
+                // );
+            }
+            if (m_bond_wireframe.elements.size() > 1) {
+                WireFrame bonds_wireframe = get_bonds_wire_frame(
+                    m_bond_wireframe.positions,
+                    m_bond_wireframe.elements
+                );
+                this->m_frames.render.draw(
+                    this->m_programs.visualization.line_bonds,
+                    {
+                        {"viewScale", scale},
+                        {"rotation", rotation},
+                        {"usePerspectiveProjection", params.usePerspectiveProjection},
+                        {"screenDimensions", m_frames.render.texture_dimensions()},
+                        {"dimensions3D",  params.sizeScale*Vec3{
+                            .ind{4.0F*m_rad, 4.0F*m_rad, 4.0F*m_rad}}}
+                    },
+                    bonds_wireframe
+                );
+            }
             axes3d::draw_axes(
                 this->m_frames.render,
                 {.axes=m_programs.visualization.axes_3d, .labels=m_programs.visualization.axes_labels_3d},
@@ -1382,6 +1661,64 @@ const RenderTarget &Simulation
         m_frames.quad_wire_frame
     );
     return m_frames.render;
+}
+
+double Simulation::get_total_energy() const {
+    return this->m_total_energy;
+}
+
+double Simulation::get_orbital_energy(const SimParams &params) const {
+    return this->m_energies(params.whichOrbitalSliderVal);
+}
+
+void Simulation::orbitals_selection(SimParams &params, const Vec2 &pos) {
+    Vec2 r0 = 2.0*pos - Vec2{.x=1.0, .y=1.0};
+    Vec2 rel = r0 - this->levels_vis.offset;
+    float x_box = rel.x/this->levels_vis.size.x;
+    float y_box = rel.y/this->levels_vis.size.y;
+    float marg = 0.05;
+    if (x_box >= 0.0 - marg && x_box <= 1.0 + marg 
+        && y_box >= 0.0 - marg && y_box <= 1.0 + marg) {
+        double e_min = this->m_energies(0);
+        double e_max = this->m_energies(this->m_energies.size() - 1);
+        double e = e_min + y_box*(e_max - e_min);
+        std::cout << e << std::endl;
+        std::vector<int> indices = {};
+        for (int i = 0; i < this->m_energies.size(); i++) {
+            if (std::abs(e - this->m_energies(i)) < (e_max - e_min)*0.01)
+                indices.push_back(i);
+        }
+        if (indices.size() > 0) {
+            int choice = indices[0];
+            for (int &index: indices) {
+                float e_prev = this->m_energies(choice);
+                float e_next = this->m_energies(index);
+                if (std::abs(e_prev - e) > std::abs(e_next - e))
+                    choice = index;
+            }
+            int degen_ind = choice;
+            while(degen_ind >= 0
+                  && std::abs(this->m_energies(choice)
+                               - this->m_energies(degen_ind)) 
+                  < this->levels_vis.degeneracy_eps) {
+                degen_ind--;
+            }
+            degen_ind++;
+            int degen_start = degen_ind;
+            int degen_count = 0;
+            while(degen_ind < this->m_energies.size()
+                  && std::abs(this->m_energies(choice)
+                               - this->m_energies(degen_ind)) 
+                  < this->levels_vis.degeneracy_eps) {
+                degen_count++;
+                degen_ind++;
+            }
+            int degen_offset_choice 
+                = int(std::floor(degen_count*x_box)) + degen_start;
+            params.whichOrbitalSliderVal = degen_offset_choice;
+        }
+    }
+
 }
 
 void Simulation::debug_stuff() {
@@ -1591,8 +1928,11 @@ bool Simulation::is_inside(
     const SimParams &params, Quaternion rotate, float scale,
     const Vec3 &r) const {
     // return true;
-    return (r.x > -0.5 && r.y > -0.5 && r.z > -0.5 && 
-            r.x < 0.5 && r.y < 0.5 && r.z < 0.5);
+    bool inside_view_space = 
+        (r.x > -0.5 && r.y > -0.5 && r.z > -0.5 && 
+         r.x < 0.5 && r.y < 0.5 && r.z < 0.5);
+    std::cout << r.x << ", " << r.y << ", " << r.z << std::endl;
+    return inside_view_space;
 }
 
 bool Simulation::is_inside(
@@ -1605,8 +1945,11 @@ bool Simulation::is_inside(
         + 0.5F*(1.0F - float(tex_dims[1])/float(tex_dims[0])),
         .z=0.0};
     r = scale_rotate(r, scale, rotate);
-    return (r.x > -0.5 && r.y > -0.5 && r.z > -0.5 && 
-            r.x < 0.5 && r.y < 0.5 && r.z < 0.5);
+    bool inside_view_space = (
+        r.x > -0.5 && r.y > -0.5 && r.z > -0.5 && 
+        r.x < 0.5 && r.y < 0.5 && r.z < 0.5);
+    std::cout << r.x << ", " << r.y << ", " << r.z << std::endl;
+    return inside_view_space;
 }
 
 std::vector<unsigned char> &Simulation::get_image_data() {

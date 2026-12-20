@@ -47,7 +47,7 @@
         "name": "Compute repulsion-exchange on GPU", "type": "bool", "value": true
     },
     "numberOfParticles": {
-        "name": "Particle count upon reset", "type": "int", "value": 65536, "min": 8192, "max": 1048576, "step": 4096},
+        "name": "Position measurement samples", "type": "int", "value": 65536, "min": 8192, "max": 1048576, "step": 4096},
 
     "visualizationControlsStart": {"name": "Visualization Controls", "type": "SubSectionStart", "value": {}},
 
@@ -92,6 +92,7 @@
     "takeScreenshots": {"name": "Take screenshots at every frame (uncompressed bitmap)", "type": "BMPRecord", "value": "{false, 1440, 1440}"},
 
     "canvasHoverDisplay": {"name": "", "type": "HoveringCanvasLabel", "value": {}},
+    "canvasHoverDisplay2": {"name": "", "type": "HoveringCanvasLabel", "value": {}},
 
     "dummyValue": {"name": "dummyValue", "type": "int", "value": 0}
 }

@@ -17,16 +17,6 @@
 // #define THREAD_COUNT 1
 // #endif
 
-struct FillArraysThreadData {
-    array_helpers::SquareArray *overlap;
-    array_helpers::SquareArray *kinetic;
-    array_helpers::SquareArray *nuclear;
-    array_helpers::HypercubeArray *repulsion_exchange;
-    const NuclearChargesArray *nuclear_charges;
-    const BasisFunctionArray *basis_functions;
-    int start, end, n;
-};
-
 struct FillArraysThreadData2 {
     array_helpers::SquareArray *overlap;
     array_helpers::SquareArray *kinetic;
