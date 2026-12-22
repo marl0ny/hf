@@ -1,5 +1,6 @@
 #include "array_helpers.hpp"
 
+#include <cmath>
 #include <iostream>
 
 namespace array_helpers {
@@ -14,6 +15,8 @@ Array1D::Array1D(std::vector<double> v) {
 }
 
 double Array1D::operator()(unsigned int i) const {
+    if (i >= this->size())
+        return 0.0;
     return this->m_data[i];
 }
 
@@ -104,6 +107,22 @@ double SquareArray::reduce(const Array2D &m1, const Array2D &m2) const {
     return sum;
 }
 
+void SquareArray::set_matmul(const SquareArray &a, const SquareArray &b) {
+    if (this->row_size() != b.row_size() || this->row_size() != a.row_size() ||
+        a.row_size() != b.row_size()) {
+        std::printf("set_matmul: matrix size mismatch.\n");
+        return;
+    }
+    for (int i = 0; i < this->row_size(); i++) {
+        for (int j = 0; j < this->row_size(); j++) {
+            this->operator()(i, j) = 0.0;
+            for (int k = 0; k < this->row_size(); k++) {
+                this->operator()(i, j) += a(i, k)*b(k, j);
+            }
+        }
+    }
+}
+
 void SquareArray::print() const {
     for (int i = 0; i < this->row_size(); i++) {
         for (int j = 0; j < this->row_size(); j++) {
@@ -176,12 +195,31 @@ Array2D Array2D::sub_slice(int a, int b) const {
     if (b < a) {
         return Array2D(1, this->row_size());
     }
+    if (b >= this->col_size()) {
+        return this->sub_slice(0, this->col_size());
+    }
     Array2D res(b - a, this->row_size());
     for (int i = 0, j = a; j < b; i++, j++) {
         for (int col_ind = 0; col_ind < this->row_size(); col_ind++)
             res(i, col_ind) = this->operator()(j, col_ind);
     }
     return res;
+}
+
+void Array2D::set_matmul(const SquareArray &a, const SquareArray &b) {
+    if (this->row_size() != b.row_size() || this->row_size() != a.row_size() ||
+        a.row_size() != b.row_size()) {
+        std::printf("set_matmul: matrix size mismatch.\n");
+        return;
+    }
+    for (int i = 0; i < this->col_size(); i++) {
+        for (int j = 0; j < this->row_size(); j++) {
+            this->operator()(i, j) = 0.0;
+            for (int k = 0; k < a.row_size(); k++) {
+                this->operator()(i, j) += a(i, k)*b(k, j);
+            }
+        }
+    }
 }
 
 Array2D row_stack(const Array2D &a, const Array2D &b) {

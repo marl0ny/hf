@@ -5,10 +5,6 @@
         "value": "https://github.com/marl0ny/hf"},
     "mouseSelector": {
         "name": "Mouse usage", "type": "SelectionList", "value": "{0, {\"Rotate only\", \"Place atom\"}}"},
-    "texelSideLength": {
-        "name": "Grid Side Length (Cubic)", "type": "int", "value": 64},
-    "texelSideLengthSelector": {
-        "name": "Grid discretization size", "type": "SelectionList", "value": "{0, {\"64x64x64\", \"128x128x128\", \"256x256x256\"}}"},
     "dataTexelDimensions3D": {
         "name": "Volume dimensions", "type": "IVec3", "value": [64, 64, 64]},
     "presetCompoundsDropdown": {
@@ -23,7 +19,7 @@
         "value": "{0, {\"H\", \"He\", \"Li\", \"Be\", \"B\", \"C\", \"N\", \"O\", \"F\", \"Ne\", \"Na\", \"Mg\", \"Al\", \"Si\", \"P\", \"S\", \"Cl\", \"Ar\", \"K\", \"Ca\", \"Sc\", \"Ti\", \"V\", \"Cr\", \"Mn\", \"Fe\", \"Co\", \"Ni\", \"Cu\", \"Zn\", \"Ga\", \"Ge\", \"As\", \"Se\", \"Br\", \"Kr\"}}"
     },
     "maxNumberOfIterations": {
-        "name": "Max # of SCF steps", "type": "int", "value": 20, "min": 0, "max": 30
+        "name": "Max # of SCF steps", "type": "int", "value": 20, "min": 1, "max": 30
     },
     "solve": {
         "name": "Solve", "type": "Button", "value": "{}"
@@ -46,8 +42,6 @@
     "computeRepExcOnGPU": {
         "name": "Compute repulsion-exchange on GPU", "type": "bool", "value": true
     },
-    "numberOfParticles": {
-        "name": "Position measurement samples", "type": "int", "value": 65536, "min": 8192, "max": 1048576, "step": 4096},
 
     "visualizationControlsStart": {"name": "Visualization Controls", "type": "SubSectionStart", "value": {}},
 
@@ -57,6 +51,12 @@
             "name": "Use perspective projection", "type": "bool", "value": true},
         "brightness": {
             "name": "Overall scaling", "type": "float", "value": 1.0, "min": 0.0, "max": 2.0, "step": 0.01},
+        "numberOfParticles": {
+            "name": "Point render samples", "type": "int", "value": 0, "min": 8192, "max": 1048576, "step": 4096},
+        "texelSideLength": {
+            "name": "View space side size", "type": "int", "value": 64},
+        "texelSideLengthSelector": {
+            "name": "View space quality", "type": "SelectionList", "value": "{0, {\"64x64x64\", \"128x128x128\", \"256x256x256\"}}"},
 
         "volumeRenderSectionStart": {"name": "Volume Render Controls", "type": "SubSectionStart", "value": {}},
             "useLinear": {

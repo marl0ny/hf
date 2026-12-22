@@ -19,7 +19,7 @@ namespace converge {
     void iteration(
         array_helpers::Array1D &energies,
         array_helpers::Array2D &next_orbitals,
-        const array_helpers::SquareArray &overlap,
+        const array_helpers::SquareArray &transform_matrix,
         const array_helpers::SquareArray &kinetic_nuclear,
         const array_helpers::Symmetric4 &repulsion_exchange_tensor,
         const array_helpers::Array2D &orbitals);

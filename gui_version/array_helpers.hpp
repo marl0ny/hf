@@ -36,6 +36,7 @@ namespace array_helpers {
         SquareArray operator-(const SquareArray &m) const;
         double reduce(const Array2D &vectors) const;
         double reduce(const Array2D &arr1, const Array2D &arr2) const;
+        void set_matmul(const SquareArray &a, const SquareArray &b);
         void print() const;
     };
 
@@ -56,6 +57,7 @@ namespace array_helpers {
         unsigned int col_size() const;
         unsigned int column_count() const;
         Array2D sub_slice(int a, int b) const;
+        void set_matmul(const SquareArray &a, const SquareArray &b);
     };
 
     Array2D row_stack(const Array2D &a, const Array2D &b);

@@ -70,6 +70,52 @@ void single_electron_solve(
         overlap, kinetic_nuclear);
 }
 
+static void closed_new_impl(
+    array_helpers::Array1D &energies,
+    array_helpers::Array2D &orbitals,
+    // std::optional<array_helpers::Array2D> &energies_history,
+    int occupied_count,
+    const array_helpers::SquareArray &overlap,
+    const array_helpers::SquareArray &kinetic_nuclear,
+    const array_helpers::Symmetric4 &repulsion_exchange,
+    int n_iterations, bool verbose) {
+    array_helpers::Array1D energies_iter(occupied_count);
+    array_helpers::SquareArray orbitals2( orbitals.row_size());
+    single_electron_solve(
+        energies_iter, orbitals,
+        overlap, kinetic_nuclear);
+    array_helpers::SquareArray transform
+        = get_eigenvector_diag_inv_sqrt_eigenvalues_matrix(overlap);
+    array_helpers::SquareArray transform_transpose 
+        = array_helpers::transpose(transform);
+    for (int i = 0; i < n_iterations; i++) {
+        array_helpers::SquareArray
+        repulsion = repulsion_exchange.reduce_2nd3rd(
+            orbitals.sub_slice(0, occupied_count));
+        array_helpers::SquareArray
+        exchange = repulsion_exchange.reduce_1st3rd(
+            orbitals.sub_slice(0, occupied_count));
+        array_helpers::SquareArray
+        fock = kinetic_nuclear + (2.0*repulsion - exchange);
+        array_helpers::SquareArray
+        fock2 = array_helpers::matmul(
+            transform_transpose,
+            array_helpers::matmul(fock, transform));
+        compute_eigenvalues_eigenvectors(
+            energies, orbitals2, fock2);
+        orbitals.set_matmul(orbitals2, transform_transpose);
+        if (verbose) {
+            printf("Iteration: %d\n", i);
+            for (int k = 0; k < energies_iter.size(); k++)
+                printf("%g\n", energies_iter(k));
+            printf(
+                "############################################################\n");
+        }
+    }
+}
+
+static const bool USE_NEW_IMPL = false;
+
 void converge::closed(
     array_helpers::Array1D &energies,
     array_helpers::Array2D &orbitals,
@@ -79,6 +125,17 @@ void converge::closed(
     const array_helpers::SquareArray &kinetic_nuclear,
     const array_helpers::Symmetric4 &repulsion_exchange,
     int n_iterations, bool verbose) {
+    if (USE_NEW_IMPL) {
+         closed_new_impl(
+            energies,
+            orbitals,
+            occupied_count,
+            overlap,
+            kinetic_nuclear,
+            repulsion_exchange,
+            n_iterations, verbose);
+        return;
+    }
     array_helpers::Array1D energies_iter(occupied_count);
     array_helpers::Array2D orbitals_iter(
         occupied_count, orbitals.row_size());

@@ -90,15 +90,6 @@ void imgui_controls(void *void_params) {
             s_selection_set(params->MOUSE_SELECTOR, 1);
         ImGui::EndMenu();
     }
-    if (ImGui::BeginMenu("Grid discretization size")) {
-        if (ImGui::MenuItem("64x64x64"))
-            s_selection_set(params->TEXEL_SIDE_LENGTH_SELECTOR, 0);
-        if (ImGui::MenuItem("128x128x128"))
-            s_selection_set(params->TEXEL_SIDE_LENGTH_SELECTOR, 1);
-        if (ImGui::MenuItem("256x256x256"))
-            s_selection_set(params->TEXEL_SIDE_LENGTH_SELECTOR, 2);
-        ImGui::EndMenu();
-    }
     if (ImGui::BeginMenu("Preset Compounds")) {
         if (ImGui::MenuItem("Hydrogen molecule"))
             s_selection_set(params->PRESET_COMPOUNDS_DROPDOWN, 0);
@@ -193,7 +184,7 @@ void imgui_controls(void *void_params) {
             s_selection_set(params->PRESET_ATOMS, 35);
         ImGui::EndMenu();
     }
-    if (ImGui::SliderInt("Max # of SCF steps", &params->maxNumberOfIterations, 0, 30))
+    if (ImGui::SliderInt("Max # of SCF steps", &params->maxNumberOfIterations, 1, 30))
             s_sim_params_set(params->MAX_NUMBER_OF_ITERATIONS, params->maxNumberOfIterations);
     if (ImGui::Button("Solve"))
            s_button_pressed(params->SOLVE);
@@ -214,8 +205,6 @@ void imgui_controls(void *void_params) {
             s_sim_params_set(params->WHICH_ORBITAL_SLIDER_VAL, params->whichOrbitalSliderVal);
     if (ImGui::Checkbox("Compute repulsion-exchange on GPU", &params->computeRepExcOnGPU))
             s_sim_params_set(params->COMPUTE_REP_EXC_ON_G_P_U, params->computeRepExcOnGPU);
-    if (ImGui::SliderInt("Position measurement samples", &params->numberOfParticles, 8192, 1048576))
-            s_sim_params_set(params->NUMBER_OF_PARTICLES, params->numberOfParticles);
     if (ImGui::TreeNode("Visualization Controls")) {
     if (ImGui::BeginMenu("Visualization select")) {
         if (ImGui::MenuItem("Volume render"))
@@ -228,6 +217,17 @@ void imgui_controls(void *void_params) {
             s_sim_params_set(params->USE_PERSPECTIVE_PROJECTION, params->usePerspectiveProjection);
     if (ImGui::SliderFloat("Overall scaling", &params->brightness, 0.0, 2.0))
            s_sim_params_set(params->BRIGHTNESS, params->brightness);
+    if (ImGui::SliderInt("Point render samples", &params->numberOfParticles, 8192, 1048576))
+            s_sim_params_set(params->NUMBER_OF_PARTICLES, params->numberOfParticles);
+    if (ImGui::BeginMenu("View space quality")) {
+        if (ImGui::MenuItem("64x64x64"))
+            s_selection_set(params->TEXEL_SIDE_LENGTH_SELECTOR, 0);
+        if (ImGui::MenuItem("128x128x128"))
+            s_selection_set(params->TEXEL_SIDE_LENGTH_SELECTOR, 1);
+        if (ImGui::MenuItem("256x256x256"))
+            s_selection_set(params->TEXEL_SIDE_LENGTH_SELECTOR, 2);
+        ImGui::EndMenu();
+    }
     if (ImGui::TreeNode("Volume Render Controls")) {
     if (ImGui::Checkbox("Linear interpolation", &params->useLinear))
             s_sim_params_set(params->USE_LINEAR, params->useLinear);

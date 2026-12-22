@@ -1,25 +1,25 @@
 const ENUM_CODES = {
     LINK: 0,
     MOUSE_SELECTOR: 1,
-    TEXEL_SIDE_LENGTH: 2,
-    TEXEL_SIDE_LENGTH_SELECTOR: 3,
-    DATA_TEXEL_DIMENSIONS3_D: 4,
-    PRESET_COMPOUNDS_DROPDOWN: 5,
-    COMPOUND_INPUT: 6,
-    PRESET_ATOMS: 7,
-    MAX_NUMBER_OF_ITERATIONS: 8,
-    SOLVE: 9,
-    CLEAR: 10,
-    SHELL_METHOD_TYPE: 11,
-    SIZE_SCALE: 12,
-    SHOW_DENSITY: 13,
-    WHICH_ORBITAL_SLIDER_VAL: 14,
-    COMPUTE_REP_EXC_ON_G_P_U: 15,
-    NUMBER_OF_PARTICLES: 16,
-    VISUALIZATION_CONTROLS_START: 17,
-    VISUALIZATION_SELECT: 18,
-    USE_PERSPECTIVE_PROJECTION: 19,
-    BRIGHTNESS: 20,
+    DATA_TEXEL_DIMENSIONS3_D: 2,
+    PRESET_COMPOUNDS_DROPDOWN: 3,
+    COMPOUND_INPUT: 4,
+    PRESET_ATOMS: 5,
+    MAX_NUMBER_OF_ITERATIONS: 6,
+    SOLVE: 7,
+    CLEAR: 8,
+    SHELL_METHOD_TYPE: 9,
+    SIZE_SCALE: 10,
+    SHOW_DENSITY: 11,
+    WHICH_ORBITAL_SLIDER_VAL: 12,
+    COMPUTE_REP_EXC_ON_G_P_U: 13,
+    VISUALIZATION_CONTROLS_START: 14,
+    VISUALIZATION_SELECT: 15,
+    USE_PERSPECTIVE_PROJECTION: 16,
+    BRIGHTNESS: 17,
+    NUMBER_OF_PARTICLES: 18,
+    TEXEL_SIDE_LENGTH: 19,
+    TEXEL_SIDE_LENGTH_SELECTOR: 20,
     VOLUME_RENDER_SECTION_START: 21,
     USE_LINEAR: 22,
     ALPHA_BRIGHTNESS: 23,
@@ -675,23 +675,23 @@ function createLinkedLabel(controls, enumCode, labelContent, href) {
 let controls = document.getElementById('controls');
 createLinkedLabel(controls, 0, "Source", "https://github.com/marl0ny/hf");
 createSelectionList(controls, 1, 0, "Mouse usage", [ "Rotate only",  "Place atom"]);
-createSelectionList(controls, 3, 0, "Grid discretization size", [ "64x64x64",  "128x128x128",  "256x256x256"]);
-createSelectionList(controls, 5, 1, "Preset Compounds", [ "Hydrogen molecule",  "Water",  "Carbon Dioxide",  "Oxygen Molecule",  "Methane",  "Acetylene",  "Benzene (Will take a loong time!)",  "Iron"]);
-createChemtryBox(controls, 6, "Enter compound here");
-createSelectionList(controls, 7, 0, "Atom dropdown", [ "H",  "He",  "Li",  "Be",  "B",  "C",  "N",  "O",  "F",  "Ne",  "Na",  "Mg",  "Al",  "Si",  "P",  "S",  "Cl",  "Ar",  "K",  "Ca",  "Sc",  "Ti",  "V",  "Cr",  "Mn",  "Fe",  "Co",  "Ni",  "Cu",  "Zn",  "Ga",  "Ge",  "As",  "Se",  "Br",  "Kr"]);
-createScalarParameterSlider(controls, 8, "Max # of SCF steps", "int", {'value': 20, 'min': 0, 'max': 30});
-createButton(controls, 9, "Solve");
-createButton(controls, 10, "Clear");
-createSelectionList(controls, 11, 0, "Method type", [ "Restricted",  "Unrestricted"]);
-createScalarParameterSlider(controls, 12, "Zoom out level", "float", {'value': 1.0, 'min': 0.5, 'max': 10.0, 'step': 0.01});
-createCheckbox(controls, 13, "Show total electron density", true);
-createScalarParameterSlider(controls, 14, "Which orbital", "int", {'value': 3, 'min': 0, 'max': 50});
-createCheckbox(controls, 15, "Compute repulsion-exchange on GPU", true);
-createScalarParameterSlider(controls, 16, "Position measurement samples", "int", {'value': 65536, 'min': 8192, 'max': 1048576, 'step': 4096});
+createSelectionList(controls, 3, 1, "Preset Compounds", [ "Hydrogen molecule",  "Water",  "Carbon Dioxide",  "Oxygen Molecule",  "Methane",  "Acetylene",  "Benzene (Will take a loong time!)",  "Iron"]);
+createChemtryBox(controls, 4, "Enter compound here");
+createSelectionList(controls, 5, 0, "Atom dropdown", [ "H",  "He",  "Li",  "Be",  "B",  "C",  "N",  "O",  "F",  "Ne",  "Na",  "Mg",  "Al",  "Si",  "P",  "S",  "Cl",  "Ar",  "K",  "Ca",  "Sc",  "Ti",  "V",  "Cr",  "Mn",  "Fe",  "Co",  "Ni",  "Cu",  "Zn",  "Ga",  "Ge",  "As",  "Se",  "Br",  "Kr"]);
+createScalarParameterSlider(controls, 6, "Max # of SCF steps", "int", {'value': 20, 'min': 1, 'max': 30});
+createButton(controls, 7, "Solve");
+createButton(controls, 8, "Clear");
+createSelectionList(controls, 9, 0, "Method type", [ "Restricted",  "Unrestricted"]);
+createScalarParameterSlider(controls, 10, "Zoom out level", "float", {'value': 1.0, 'min': 0.5, 'max': 10.0, 'step': 0.01});
+createCheckbox(controls, 11, "Show total electron density", true);
+createScalarParameterSlider(controls, 12, "Which orbital", "int", {'value': 3, 'min': 0, 'max': 50});
+createCheckbox(controls, 13, "Compute repulsion-exchange on GPU", true);
 let subControls0 = createSubDiv(controls, "Visualization Controls", "");
-createSelectionList(subControls0, 18, 0, "Visualization select", [ "Volume render",  "Three orthogonal planar slices"]);
-createCheckbox(subControls0, 19, "Use perspective projection", true);
-createScalarParameterSlider(subControls0, 20, "Overall scaling", "float", {'value': 1.0, 'min': 0.0, 'max': 2.0, 'step': 0.01});
+createSelectionList(subControls0, 15, 0, "Visualization select", [ "Volume render",  "Three orthogonal planar slices"]);
+createCheckbox(subControls0, 16, "Use perspective projection", true);
+createScalarParameterSlider(subControls0, 17, "Overall scaling", "float", {'value': 1.0, 'min': 0.0, 'max': 2.0, 'step': 0.01});
+createScalarParameterSlider(subControls0, 18, "Point render samples", "int", {'value': 0, 'min': 8192, 'max': 1048576, 'step': 4096});
+createSelectionList(subControls0, 20, 0, "View space quality", [ "64x64x64",  "128x128x128",  "256x256x256"]);
 let subControls1 = createSubDiv(subControls0, "Volume Render Controls", "");
 createCheckbox(subControls1, 22, "Linear interpolation", false);
 createScalarParameterSlider(subControls1, 23, "Alpha brightness", "float", {'value': 2.0, 'min': 0.0, 'max': 10.0, 'step': 0.01});

@@ -48,6 +48,7 @@ struct Frames {
     RenderTarget render_tmp;
     RenderTarget render;
     WireFrame quad_wire_frame;
+    WireFrame particles_wire_frame;
     // WireFrame arrows3d_frame;
     // WireFrame conical_arrows3d_frame;
     Frames(const TextureParams &default_tex_params, const SimParams &params);
@@ -190,8 +191,15 @@ class Simulation {
         const array_helpers::SquareArray &overlap,
         const array_helpers::Array2D &occ_orbitals,
         const BasisFunctionArray &arr);
+    void compute_unrestricted_mayer_bond_orders(
+        const array_helpers::SquareArray &overlap,
+        const array_helpers::Array2D &occ_orbitals_u,
+        const array_helpers::Array2D &occ_orbitals_d,
+        const BasisFunctionArray &arr);
     void solve(const SimParams &params);
     void clear_atoms(const SimParams &params);
+    void points_sample_generation(
+        const SimParams &params, const BasisFunctionArray &arr);
     void set_preset_system(
         const SimParams &params, int preset_label);
     // double get_total_energy() const;

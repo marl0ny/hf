@@ -44,8 +44,6 @@ struct NotUsed {};
 struct SimParams {
     LinkedLabel link = {"https://github.com/marl0ny/hf"};
     SelectionList mouseSelector = SelectionList{0, {"Rotate only", "Place atom"}};
-    int texelSideLength = (int)(64);
-    SelectionList texelSideLengthSelector = SelectionList{0, {"64x64x64", "128x128x128", "256x256x256"}};
     IVec3 dataTexelDimensions3D = (IVec3)(IVec3 {.ind={64, 64, 64}});
     SelectionList presetCompoundsDropdown = SelectionList{1, {"Hydrogen molecule", "Water", "Carbon Dioxide", "Oxygen Molecule", "Methane", "Acetylene", "Benzene (Will take a loong time!)", "Iron"}};
     ChemtryBox compoundInput = ChemtryBox{};
@@ -58,11 +56,13 @@ struct SimParams {
     bool showDensity = (bool)(true);
     int whichOrbitalSliderVal = (int)(3);
     bool computeRepExcOnGPU = (bool)(true);
-    int numberOfParticles = (int)(65536);
     SubSectionStart visualizationControlsStart = SubSectionStart{};
     SelectionList visualizationSelect = SelectionList{0, {"Volume render", "Three orthogonal planar slices"}};
     bool usePerspectiveProjection = (bool)(true);
     float brightness = (float)(1.0F);
+    int numberOfParticles = (int)(0);
+    int texelSideLength = (int)(64);
+    SelectionList texelSideLengthSelector = SelectionList{0, {"64x64x64", "128x128x128", "256x256x256"}};
     SubSectionStart volumeRenderSectionStart = SubSectionStart{};
     bool useLinear = (bool)(false);
     float alphaBrightness = (float)(2.0F);
@@ -86,25 +86,25 @@ struct SimParams {
     enum {
         LINK=0,
         MOUSE_SELECTOR=1,
-        TEXEL_SIDE_LENGTH=2,
-        TEXEL_SIDE_LENGTH_SELECTOR=3,
-        DATA_TEXEL_DIMENSIONS3_D=4,
-        PRESET_COMPOUNDS_DROPDOWN=5,
-        COMPOUND_INPUT=6,
-        PRESET_ATOMS=7,
-        MAX_NUMBER_OF_ITERATIONS=8,
-        SOLVE=9,
-        CLEAR=10,
-        SHELL_METHOD_TYPE=11,
-        SIZE_SCALE=12,
-        SHOW_DENSITY=13,
-        WHICH_ORBITAL_SLIDER_VAL=14,
-        COMPUTE_REP_EXC_ON_G_P_U=15,
-        NUMBER_OF_PARTICLES=16,
-        VISUALIZATION_CONTROLS_START=17,
-        VISUALIZATION_SELECT=18,
-        USE_PERSPECTIVE_PROJECTION=19,
-        BRIGHTNESS=20,
+        DATA_TEXEL_DIMENSIONS3_D=2,
+        PRESET_COMPOUNDS_DROPDOWN=3,
+        COMPOUND_INPUT=4,
+        PRESET_ATOMS=5,
+        MAX_NUMBER_OF_ITERATIONS=6,
+        SOLVE=7,
+        CLEAR=8,
+        SHELL_METHOD_TYPE=9,
+        SIZE_SCALE=10,
+        SHOW_DENSITY=11,
+        WHICH_ORBITAL_SLIDER_VAL=12,
+        COMPUTE_REP_EXC_ON_G_P_U=13,
+        VISUALIZATION_CONTROLS_START=14,
+        VISUALIZATION_SELECT=15,
+        USE_PERSPECTIVE_PROJECTION=16,
+        BRIGHTNESS=17,
+        NUMBER_OF_PARTICLES=18,
+        TEXEL_SIDE_LENGTH=19,
+        TEXEL_SIDE_LENGTH_SELECTOR=20,
         VOLUME_RENDER_SECTION_START=21,
         USE_LINEAR=22,
         ALPHA_BRIGHTNESS=23,
@@ -128,9 +128,6 @@ struct SimParams {
     };
     void set(int enum_val, Uniform val) {
         switch(enum_val) {
-            case TEXEL_SIDE_LENGTH:
-            texelSideLength = val.i32;
-            break;
             case DATA_TEXEL_DIMENSIONS3_D:
             dataTexelDimensions3D = val.ivec3;
             break;
@@ -149,14 +146,17 @@ struct SimParams {
             case COMPUTE_REP_EXC_ON_G_P_U:
             computeRepExcOnGPU = val.b32;
             break;
-            case NUMBER_OF_PARTICLES:
-            numberOfParticles = val.i32;
-            break;
             case USE_PERSPECTIVE_PROJECTION:
             usePerspectiveProjection = val.b32;
             break;
             case BRIGHTNESS:
             brightness = val.f32;
+            break;
+            case NUMBER_OF_PARTICLES:
+            numberOfParticles = val.i32;
+            break;
+            case TEXEL_SIDE_LENGTH:
+            texelSideLength = val.i32;
             break;
             case USE_LINEAR:
             useLinear = val.b32;
@@ -192,8 +192,6 @@ struct SimParams {
     }
     Uniform get(int enum_val) const {
         switch(enum_val) {
-            case TEXEL_SIDE_LENGTH:
-            return {(int)texelSideLength};
             case DATA_TEXEL_DIMENSIONS3_D:
             return {(IVec3)dataTexelDimensions3D};
             case MAX_NUMBER_OF_ITERATIONS:
@@ -206,12 +204,14 @@ struct SimParams {
             return {(int)whichOrbitalSliderVal};
             case COMPUTE_REP_EXC_ON_G_P_U:
             return {(bool)computeRepExcOnGPU};
-            case NUMBER_OF_PARTICLES:
-            return {(int)numberOfParticles};
             case USE_PERSPECTIVE_PROJECTION:
             return {(bool)usePerspectiveProjection};
             case BRIGHTNESS:
             return {(float)brightness};
+            case NUMBER_OF_PARTICLES:
+            return {(int)numberOfParticles};
+            case TEXEL_SIDE_LENGTH:
+            return {(int)texelSideLength};
             case USE_LINEAR:
             return {(bool)useLinear};
             case ALPHA_BRIGHTNESS:

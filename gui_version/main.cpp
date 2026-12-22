@@ -293,6 +293,13 @@ void simulation_ui_interface_handler(
             Vec3 scaled_loc = sim.get_scaled_cursor_location(params);
             double total_energy = sim.get_total_energy();
             double orb_energy = sim.get_orbital_energy(params);
+            std::string orb_energy_text = "";
+            if (std::abs(orb_energy) >= 1e25) {
+                orb_energy_text = "";
+            } else {
+                orb_energy_text 
+                    = "Orbital energy (h.): " + std::to_string(orb_energy);
+            }
             if (loc.x >= -1.0 && loc.x < 1.0 && loc.y >= -1.0 && loc.y < 1.0
                 && loc.z >= -1.0 && loc.z < 1.0) {
                 #ifdef __EMSCRIPTEN__
@@ -307,13 +314,13 @@ void simulation_ui_interface_handler(
                 if (params.showDensity) {
                     edit_hovering_canvas_label_display(
                         SimParams::CANVAS_HOVER_DISPLAY2,
-                        "Energy: " + std::to_string(total_energy)
+                        "H.F. energy (h.): " + std::to_string(total_energy)
                         // + "\n" + std::to_string(sim.get_total_energy())
                     );
                 } else {
                     edit_hovering_canvas_label_display(
                         SimParams::CANVAS_HOVER_DISPLAY2,
-                        "Orbital energy: " + std::to_string(orb_energy)
+                        orb_energy_text
                         // + "\n" + std::to_string(sim.get_total_energy())
                     );
                 }
